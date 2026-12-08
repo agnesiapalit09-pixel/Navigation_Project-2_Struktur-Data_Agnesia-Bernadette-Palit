@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Navigasi Multi Tujuan - Kampus ITS</title>
+
+  <!-- CSS bawaan Leaflet untuk menampilkan kontrol dan layer peta dengan benar -->
+  <link
+    rel="stylesheet"
+    href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"
+  >
+
+  <!-- CSS buatan kita sendiri -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="wadah-utama">
+    <!-- Panel kiri berisi kontrol pemilihan titik dan nantinya hasil rute -->
+    <aside class="panel-kiri">
+      <header class="header-panel">
+        <h1>Navigasi Multi Tujuan</h1>
+        <p>Struktur Data &amp; Analisa Algoritma (EC234303)</p>
+      </header>
+
+      <div class="isi-panel">
+        <!-- Kartu 1: Pemilihan titik awal dan daftar tujuan -->
+        <section class="kartu">
+          <h2>1. Pilih titik di peta</h2>
+          <p class="teks-petunjuk">
+            Klik marker pertama untuk <strong>titik awal (S)</strong>, klik marker lain
+            untuk menambah <strong>tujuan</strong>, dan klik tujuan lagi untuk membatalkan.
+          </p>
+
+          <!-- Kotak titik awal -->
+          <div class="bagian-titik">
+            <span class="label-bagian">Titik Awal</span>
+            <div id="wadahTitikAwal" class="item-titik kosong">
+              <span class="teks-kosong">Belum dipilih — klik satu titik di peta</span>
+            </div>
+          </div>
+
+          <!-- Daftar tujuan bernomor -->
+          <div class="bagian-titik">
+            <span class="label-bagian">Daftar Tujuan</span>
+            <div id="wadahDaftarTujuan" class="daftar-tujuan">
+              <div class="item-titik kosong">
+                <span class="teks-kosong">Belum ada tujuan — klik titik berikutnya di peta</span>
+              </div>
+            </div>
+          </div>
+
+          <p id="pesanPeringatan" class="pesan-peringatan" hidden></p>
+        </section>
+
+        <!-- Kartu 2: Pilihan mode pencarian rute -->
+        <section class="kartu">
+          <h2>2. Pilih cara menjalankan rute</h2>
+          <div class="daftar-mode">
+            <label class="kartu-mode aktif" id="labelModeUrutan">
+              <input type="radio" name="modeRute" value="urutan" checked>
+              <div class="isi-mode">
+                <strong>Sesuai Urutan</strong>
+                <span>Mengunjungi tujuan persis mengikuti urutan klik.</span>
+              </div>
+            </label>
+
+            <label class="kartu-mode" id="labelModeGreedy">
+              <input type="radio" name="modeRute" value="greedy">
+              <div class="isi-mode">
+                <strong>Otomatis (Greedy)</strong>
+                <span>Selalu menuju tujuan belum dikunjungi yang paling dekat lewat jalan.</span>
+              </div>
+            </label>
+          </div>
+        </section>
+
+        <!-- Tombol aksi -->
+        <div class="baris-tombol">
+          <button id="tombolHitung" class="tombol-utama" type="button">
+            Hitung Rute
+          </button>
+          <button id="tombolReset" class="tombol-sekunder" type="button">
+            Reset
+          </button>
+        </div>
+
+        <!-- Kartu 3: Hasil rute (disembunyikan sebelum rute dihitung) -->
+        <section id="kartuHasilRute" class="kartu" hidden>
+          <h2>3. Hasil rute</h2>
+
+          <!-- Urutan kunjungan ditampilkan sebagai chip -->
+          <div id="wadahUrutanChip" class="wadah-chip"></div>
+
+          <!-- Rincian jarak dan jalan yang dilewati per ruas -->
+          <div id="wadahDaftarRuas" class="daftar-ruas"></div>
+
+          <!-- Kotak gelap total jarak tempuh -->
+          <div class="kotak-total">
+            <span class="label-total">Total Jarak Tempuh</span>
+            <strong id="angkaTotalJarak" class="angka-total">0 m</strong>
+          </div>
+
+          <!-- Kalimat perbandingan dengan mode lainnya -->
+          <p id="teksPerbandingan" class="teks-perbandingan"></p>
+        </section>
+
+        <!-- Kartu Mode Belajar: animasi BFS, DFS, dan tampilan struktur Tree -->
+        <section class="kartu">
+          <h2>Mode Belajar</h2>
+          <p class="teks-petunjuk">
+            Pilih satu <strong>titik awal (S)</strong> di peta, lalu amati cara
+            algoritma BFS, DFS, dan Tree menelusuri seluruh lokasi kampus.
+          </p>
+
+          <div class="baris-tombol-belajar">
+            <button id="tombolBfs" class="tombol-belajar" type="button">
+              Jalankan BFS
+            </button>
+            <button id="tombolDfs" class="tombol-belajar" type="button">
+              Jalankan DFS
+            </button>
+            <button id="tombolPohon" class="tombol-belajar" type="button">
+              Tampilkan Pohon
+            </button>
+          </div>
+
+          <p id="peringatanBelajar" class="pesan-peringatan" hidden></p>
+          <div id="wadahHasilBelajar" class="kotak-belajar" hidden></div>
+        </section>
+      </div>
+    </aside>
+
+    <!-- Wadah tempat Leaflet menggambar peta -->
+    <main class="wadah-peta">
+      <div id="peta"></div>
+    </main>
+  </div>
+
+  <!-- Urutan script wajib: Leaflet -> data.js -> algoritma.js -> app.js -->
+  <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/algoritma.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

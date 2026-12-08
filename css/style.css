@@ -1,0 +1,549 @@
+/* Reset dasar agar jarak tepi browser seragam */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* Variabel warna tema Sage ke Lavender agar mudah diubah dari satu tempat */
+:root {
+  --sage: #6f9a84;
+  --sage-gelap: #4f7764;
+  --lavender: #8c7ec2;
+  --lavender-muda: #f3f0fa;
+  --latar-panel: #f4f6f4;
+  --teks-utama: #24302a;
+  --teks-redup: #5f6d65;
+  --batas-kartu: #e1e6e2;
+}
+
+body {
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  color: var(--teks-utama);
+  background-color: var(--latar-panel);
+}
+
+/* Tata letak utama: panel kiri 380px + peta memenuhi sisa layar */
+.wadah-utama {
+  display: flex;
+  height: 100vh;
+  width: 100vw;
+  overflow: hidden;
+}
+
+.panel-kiri {
+  width: 380px;
+  min-width: 380px;
+  height: 100%;
+  background-color: var(--latar-panel);
+  border-right: 1px solid var(--batas-kartu);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Header menggunakan gradasi tema Sage ke Lavender */
+.header-panel {
+  background: linear-gradient(135deg, var(--sage) 0%, var(--lavender) 100%);
+  color: #ffffff;
+  padding: 20px;
+}
+
+.header-panel h1 {
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.header-panel p {
+  font-size: 13px;
+  opacity: 0.92;
+}
+
+.isi-panel {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* Kartu putih bersudut membulat di dalam panel */
+.kartu {
+  background-color: #ffffff;
+  border: 1px solid var(--batas-kartu);
+  border-radius: 14px;
+  padding: 16px;
+  box-shadow: 0 2px 8px rgba(36, 48, 42, 0.05);
+}
+
+.kartu h2 {
+  font-size: 15px;
+  margin-bottom: 8px;
+  color: var(--sage-gelap);
+}
+
+.teks-petunjuk {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--teks-redup);
+  margin-bottom: 12px;
+}
+
+/* Bagian titik awal & daftar tujuan di Kartu 1 */
+.bagian-titik {
+  margin-top: 10px;
+}
+
+.label-bagian {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--teks-redup);
+  margin-bottom: 6px;
+}
+
+.daftar-tujuan {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.item-titik {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background-color: #f8faf8;
+  border: 1px solid var(--batas-kartu);
+}
+
+.item-titik.kosong {
+  background-color: var(--lavender-muda);
+  border-style: dashed;
+}
+
+.teks-kosong {
+  font-size: 13px;
+  color: var(--teks-redup);
+}
+
+.nama-titik {
+  flex: 1;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--teks-utama);
+}
+
+/* Lencana bulat di panel: hijau untuk "S" dan oranye untuk nomor tujuan */
+.lencana {
+  width: 24px;
+  height: 24px;
+  min-width: 24px;
+  border-radius: 50%;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lencana-awal {
+  background-color: #2f9e62;
+}
+
+.lencana-tujuan {
+  background-color: #e67e22;
+}
+
+/* Tombol hapus kecil (×) pada tiap tujuan */
+.tombol-hapus {
+  width: 24px;
+  height: 24px;
+  border: none;
+  border-radius: 6px;
+  background-color: transparent;
+  color: var(--teks-redup);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.tombol-hapus:hover {
+  background-color: #fdecea;
+  color: #c0392b;
+}
+
+/* Baris tombol aksi */
+.baris-tombol {
+  display: flex;
+  gap: 10px;
+}
+
+/* Tombol utama dengan gradasi tema Sage ke Lavender */
+.tombol-utama {
+  flex: 1;
+  padding: 11px 14px;
+  border: none;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--sage) 0%, var(--lavender) 100%);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tombol-utama:hover {
+  opacity: 0.92;
+}
+
+.tombol-sekunder {
+  flex: 1;
+  padding: 11px 14px;
+  border: 1px solid var(--batas-kartu);
+  border-radius: 10px;
+  background-color: #ffffff;
+  color: var(--teks-utama);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tombol-sekunder:hover {
+  background-color: var(--lavender-muda);
+}
+
+/* Pesan peringatan saat pengguna belum memilih titik awal/tujuan */
+.pesan-peringatan {
+  margin-top: 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background-color: #fff4e5;
+  border: 1px solid #f5cba7;
+  color: #a04000;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+/* Kartu 2: Pilihan mode berbentuk kartu radio */
+.daftar-mode {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.kartu-mode {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 2px solid var(--batas-kartu);
+  border-radius: 10px;
+  background-color: #ffffff;
+  cursor: pointer;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+
+.kartu-mode input[type="radio"] {
+  margin-top: 3px;
+  accent-color: var(--lavender);
+  cursor: pointer;
+}
+
+.kartu-mode.aktif {
+  border-color: var(--lavender);
+  background-color: var(--lavender-muda);
+}
+
+.isi-mode {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.isi-mode strong {
+  font-size: 13px;
+  color: var(--teks-utama);
+}
+
+.isi-mode span {
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--teks-redup);
+}
+
+/* Kartu 3: Urutan chip, daftar ruas, dan kotak total jarak */
+.wadah-chip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.chip-titik {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px 4px 5px;
+  border-radius: 999px;
+  background-color: var(--lavender-muda);
+  border: 1px solid var(--batas-kartu);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--teks-utama);
+}
+
+.chip-titik .lencana {
+  width: 20px;
+  height: 20px;
+  min-width: 20px;
+  font-size: 11px;
+}
+
+.panah-chip {
+  font-size: 13px;
+  color: var(--teks-redup);
+  font-weight: 700;
+}
+
+.daftar-ruas {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.item-ruas {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background-color: #f8faf8;
+  border: 1px solid var(--batas-kartu);
+}
+
+/* Strip warna di sisi kiri setiap ruas yang cocok dengan warna garis di peta */
+.strip-ruas {
+  width: 5px;
+  min-width: 5px;
+  border-radius: 4px;
+}
+
+.info-ruas {
+  flex: 1;
+}
+
+.judul-ruas {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--teks-utama);
+  margin-bottom: 3px;
+}
+
+.jalur-ruas {
+  font-size: 12px;
+  color: var(--teks-redup);
+  line-height: 1.4;
+}
+
+.jarak-ruas {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--sage-gelap);
+  white-space: nowrap;
+  align-self: center;
+}
+
+.kotak-total {
+  background: linear-gradient(135deg, #24302a 0%, #37433d 100%);
+  color: #ffffff;
+  border-radius: 12px;
+  padding: 14px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.label-total {
+  font-size: 13px;
+  opacity: 0.85;
+}
+
+.angka-total {
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+}
+
+.teks-perbandingan {
+  margin-top: 10px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  background-color: var(--lavender-muda);
+  border-left: 4px solid var(--sage);
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--teks-utama);
+}
+
+/* Kartu Mode Belajar */
+.baris-tombol-belajar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tombol-belajar {
+  flex: 1;
+  min-width: 100px;
+  padding: 9px 10px;
+  border: 1px solid var(--lavender);
+  border-radius: 9px;
+  background-color: var(--lavender-muda);
+  color: #4f4282;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tombol-belajar:hover {
+  background-color: #e6dff7;
+}
+
+.tombol-belajar.aktif {
+  background-color: var(--lavender);
+  color: #ffffff;
+}
+
+.kotak-belajar {
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 10px;
+  background-color: #f8faf8;
+  border: 1px solid var(--batas-kartu);
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--teks-utama);
+}
+
+.judul-belajar {
+  font-weight: 700;
+  color: #4f4282;
+  margin-bottom: 6px;
+}
+
+.teks-urutan-belajar {
+  color: var(--teks-utama);
+  word-break: break-word;
+}
+
+.pohon-berindentasi {
+  margin-top: 4px;
+  font-family: Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.55;
+  white-space: pre;
+  overflow-x: auto;
+  color: #24302a;
+}
+
+/* Marker ungu bernomor saat animasi Mode Belajar (BFS/DFS) berjalan */
+.marker-belajar {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background-color: #8b5cf6;
+  border: 3px solid #ffffff;
+  box-shadow: 0 3px 8px rgba(139, 92, 246, 0.55);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+/* Area peta di sebelah kanan */
+.wadah-peta {
+  flex: 1;
+  height: 100%;
+  position: relative;
+}
+
+#peta {
+  width: 100%;
+  height: 100%;
+}
+
+/* Gaya marker lingkaran buatan sendiri (L.divIcon) */
+.marker-lokasi {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--sage) 0%, var(--lavender) 100%);
+  border: 3px solid #ffffff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  cursor: pointer;
+}
+
+/* Marker titik awal: lingkaran hijau dengan huruf S */
+.marker-awal {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background-color: #2f9e62;
+  border: 3px solid #ffffff;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.4);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+/* Marker titik tujuan: lingkaran oranye dengan angka urutan */
+.marker-tujuan {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background-color: #e67e22;
+  border: 3px solid #ffffff;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.4);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+/* Tampilan untuk layar HP: peta di atas, panel pindah ke bawah */
+@media (max-width: 768px) {
+  .wadah-utama {
+    flex-direction: column-reverse;
+    height: auto;
+    min-height: 100vh;
+    overflow: visible;
+  }
+
+  .wadah-peta {
+    width: 100%;
+    height: 55vh;
+  }
+
+  .panel-kiri {
+    width: 100%;
+    min-width: 100%;
+    height: auto;
+    border-right: none;
+    border-top: 1px solid var(--batas-kartu);
+  }
+}
