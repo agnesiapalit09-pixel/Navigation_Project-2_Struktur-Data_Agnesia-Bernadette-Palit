@@ -162,11 +162,11 @@ body {
 }
 
 .lencana-awal {
-  background-color: #2f9e62;
+  background-color: #3d6351;
 }
 
 .lencana-tujuan {
-  background-color: #e67e22;
+  background-color: #512da8;
 }
 
 /* Tombol hapus kecil (×) pada tiap tujuan */
@@ -491,14 +491,14 @@ body {
   color: #24302a;
 }
 
-/* Marker ungu bernomor saat animasi Mode Belajar (BFS/DFS) berjalan */
+/* Marker ungu cerah bernomor saat animasi Mode Belajar (BFS/DFS) berjalan */
 .marker-belajar {
   width: 26px;
   height: 26px;
   border-radius: 50%;
-  background-color: #8b5cf6;
+  background-color: #a855f7;
   border: 3px solid #ffffff;
-  box-shadow: 0 3px 8px rgba(139, 92, 246, 0.55);
+  box-shadow: 0 3px 8px rgba(168, 85, 247, 0.55);
   color: #ffffff;
   font-size: 12px;
   font-weight: 700;
@@ -531,12 +531,12 @@ body {
   cursor: pointer;
 }
 
-/* Marker titik awal: lingkaran hijau dengan huruf S */
+/* Marker titik awal: lingkaran sage gelap dengan huruf S */
 .marker-awal {
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background-color: #2f9e62;
+  background-color: #3d6351;
   border: 3px solid #ffffff;
   box-shadow: 0 3px 8px rgba(0, 0, 0, 0.4);
   color: #ffffff;
@@ -548,12 +548,12 @@ body {
   cursor: pointer;
 }
 
-/* Marker titik tujuan: lingkaran oranye dengan angka urutan */
+/* Marker titik tujuan: lingkaran ungu gelap dengan angka urutan */
 .marker-tujuan {
   width: 26px;
   height: 26px;
   border-radius: 50%;
-  background-color: #e67e22;
+  background-color: #512da8;
   border: 3px solid #ffffff;
   box-shadow: 0 3px 8px rgba(0, 0, 0, 0.4);
   color: #ffffff;
@@ -642,15 +642,15 @@ body {
 }
 
 .contoh-awal {
-  background-color: #2f9e62;
+  background-color: #3d6351;
 }
 
 .contoh-tujuan {
-  background-color: #e67e22;
+  background-color: #512da8;
 }
 
 .contoh-belajar {
-  background-color: #8b5cf6;
+  background-color: #a855f7;
 }
 
 /* Tampilan untuk layar HP: peta di atas, panel pindah ke bawah */

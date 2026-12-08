@@ -1,21 +1,21 @@
-// Daftar seluruh lokasi (node) di kampus ITS Sukolilo.
-// Koordinat di bawah adalah perkiraan awal dan perlu diverifikasi manual di peta.
+// Daftar seluruh lokasi (node) di kampus ITS Sukolilo dan area sekitar Surabaya Timur.
+
 const daftarLokasi = [
-  { id: "gerbangUtama", nama: "Bundaran Gerbang Utama ITS", lat: -7.2856, lng: 112.7912 },
-  { id: "graha", nama: "Graha Sepuluh Nopember", lat: -7.2852, lng: 112.7932 },
-  { id: "tamanAlumni", nama: "Taman Alumni", lat: -7.2836, lng: 112.7920 },
-  { id: "masjid", nama: "Masjid Manarul Ilmi", lat: -7.2834, lng: 112.7934 },
-  { id: "rektorat", nama: "Rektorat ITS", lat: -7.2821, lng: 112.7949 },
-  { id: "dkv", nama: "Gedung DKV", lat: -7.2839, lng: 112.7963 },
-  { id: "perpus", nama: "Lingkaran Perpustakaan", lat: -7.2810, lng: 112.7954 },
-  { id: "kantin", nama: "Kantin Pusat", lat: -7.2804, lng: 112.7968 },
-  { id: "rc", nama: "Gedung Research Center (RC)", lat: -7.2816, lng: 112.7979 },
-  { id: "elektro", nama: "Gedung Elektro", lat: -7.2800, lng: 112.7942 },
-  { id: "tower1", nama: "Tower 1 (ITS Tower 1)", lat: -7.2789, lng: 112.7935 },
-  { id: "tower2", nama: "Tower 2 (ITS Tower 2)", lat: -7.2787, lng: 112.7947 },
-  { id: "tamanInfinits", nama: "Taman INFINITS", lat: -7.2794, lng: 112.7951 },
-  { id: "informatika", nama: "Departemen Teknik Informatika (TC)", lat: -7.2792, lng: 112.7976 },
-  { id: "gor", nama: "GOR Pertamina ITS", lat: -7.2775, lng: 112.7958 }
+  { id: "gerbangUtama", nama: "Bundaran Gerbang Utama ITS", lat: -7.274521068707533, lng: 112.79781463430038 },
+  { id: "graha", nama: "Graha Sepuluh Nopember", lat: -7.276836433798195, lng: 112.79161915077606 },
+  { id: "tamanAlumni", nama: "Taman Alumni", lat: -7.280552323233729, lng: 112.79207380224298 },
+  { id: "masjid", nama: "Masjid Manarul Ilmi", lat: -7.282334817894277, lng: 112.79303947248789 },
+  { id: "rektorat", nama: "Rektorat ITS", lat: -7.2812486694324665, lng: 112.79430649088295 },
+  { id: "perpus", nama: "Lingkaran Perpustakaan", lat: -7.281440231119904, lng: 112.79567978187141 },
+  { id: "kantin", nama: "Kantin Pusat", lat: -7.283874433785656, lng: 112.7939727229044 },
+  { id: "elektro", nama: "Gedung Elektro", lat: -7.284968009255763, lng: 112.79602213444404 },
+  { id: "tower1", nama: "Tower 1 (Menara Sains / MIPA Tower)", lat: -7.284934965839013, lng: 112.7939177025249 },
+  { id: "tower2", nama: "Tower 2 ITS", lat: -7.285220427665712, lng: 112.7953026676953 },
+  { id: "informatika", nama: "Departemen Teknik Informatika (TC)", lat: -7.2794893921859485, lng: 112.7974924029823 },
+  { id: "galaxyMall", nama: "Galaxy Mall", lat: -7.2759235488214316, lng: 112.78022767300533 },
+  { id: "educity", nama: "Apartemen Educity", lat: -7.272411535031761, lng: 112.80767704977963 },
+  { id: "pakuwonCityMall", nama: "Pakuwon City Mall", lat: -7.275263119172397, lng: 112.80556214178989},
+  { id: "sanAntonio", nama: "San Antonio", lat: -7.265399878432901, lng: 112.80425450925127}
 ];
 
 // Daftar jalan penghubung (edge) antar lokasi.
@@ -23,25 +23,28 @@ const daftarLokasi = [
 // Tidak semua lokasi dihubungkan langsung supaya algoritma pencarian rute benar-benar terpakai.
 const daftarJalan = [
   ["gerbangUtama", "tamanAlumni"],
-  ["gerbangUtama", "graha"],
+  ["gerbangUtama", "tower1"],
   ["tamanAlumni", "masjid"],
-  ["graha", "masjid"],
-  ["graha", "dkv"],
+  ["tamanAlumni", "graha"],
+  ["graha", "elektro"],
   ["masjid", "rektorat"],
+  ["masjid", "tower1"],
   ["masjid", "elektro"],
-  ["rektorat", "dkv"],
   ["rektorat", "perpus"],
-  ["dkv", "rc"],
+  ["rektorat", "kantin"],
+  ["rektorat", "tower2"],
   ["perpus", "elektro"],
   ["perpus", "kantin"],
-  ["perpus", "tamanInfinits"],
-  ["kantin", "rc"],
   ["kantin", "informatika"],
-  ["rc", "informatika"],
-  ["elektro", "tower1"],
-  ["elektro", "tamanInfinits"],
+  ["kantin", "educity"],
+  ["elektro", "informatika"],
+  ["elektro", "tower2"],
   ["tower1", "tower2"],
-  ["tower2", "tamanInfinits"],
-  ["tower2", "gor"],
-  ["informatika", "gor"]
+  ["galaxyMall", "gerbangUtama"],
+  ["galaxyMall", "graha"],
+  ["informatika", "educity"],
+  ["informatika", "pakuwonCityMall"],
+  ["educity", "pakuwonCityMall"],
+  ["educity", "sanAntonio"],
+  ["pakuwonCityMall", "sanAntonio"]
 ];

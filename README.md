@@ -11,6 +11,7 @@ Aplikasi web interaktif mirip fitur *multi-stop* pada layanan ojek/taksi online,
 
 1. **Pemilihan Multi-Titik Langsung di Peta**
    - Klik marker pertama untuk menentukan **Titik Awal (`S`)**, klik marker berikutnya untuk menambah **Tujuan (`1, 2, 3, ...`)**, klik lagi tujuan untuk membatalkan, atau hapus lewat tombol `×` di panel.
+   - Mencakup **15 lokasi** di kampus ITS Sukolilo dan area Surabaya Timur (Galaxy Mall, Apartemen Educity, Pakuwon City Mall, dan San Antonio).
 2. **Dua Mode Perhitungan Rute & Perbandingan Otomatis**
    - **Sesuai Urutan:** Mengunjungi seluruh tujuan persis mengikuti urutan input pengguna.
    - **Otomatis (Greedy):** Mengunjungi tujuan belum terlewati yang paling dekat **lewat jalan** dari posisi terakhir (*Nearest Neighbor*).
@@ -47,7 +48,7 @@ Aplikasi ini dibangun hanya dengan **HTML, CSS, dan JavaScript murni** tanpa `np
 ├── css/
 │   └── style.css       # Tata letak desktop/HP, kartu panel, marker, tema Sage–Lavender
 ├── js/
-│   ├── data.js         # Data 15 lokasi ITS (node) dan 22 jalan dua arah (edge)
+│   ├── data.js         # Data 15 lokasi (node) dan 25 jalan dua arah (edge)
 │   ├── algoritma.js    # Seluruh algoritma (Haversine, Graph, BFS, DFS, Tree, Dijkstra, Greedy)
 │   └── app.js          # Inisialisasi peta Leaflet, interaksi klik, gambar rute, animasi
 └── README.md           # Dokumentasi proyek
@@ -73,7 +74,7 @@ Mengubah array lokasi dan pasangan jalan menjadi struktur **Adjacency List**, mi
   ]
 }
 ```
-Setiap jalan dimasukkan dua arah (`A → B` dan `B → A`) dengan bobot jarak otomatis dari `hitungJarakMeter()`.
+Setiap jalan dimasukkan dua arah (`A → B` dan `B → A`) dengan bobot jarak otomatis dari `hitungJarakMeter()` (total 15 simpul dan 25 jalan dua arah).
 
 ### 3. Breadth-First Search — `bfs(graph, idAwal)` & `semuaTerhubung(graph, idAwal, daftarTujuan)`
 Menelusuri graph **melebar lapis demi lapis** memakai struktur data **Queue (FIFO)** dengan `.push()` dan `.shift()`. Fungsi `semuaTerhubung()` memanfaatkan hasil BFS untuk memastikan setiap tujuan bisa dijangkau dari titik awal sebelum perhitungan rute dijalankan.
@@ -103,7 +104,7 @@ Mengabaikan urutan klik pengguna dan menerapkan strategi **Nearest Neighbor**: d
 
 | Materi EAS | Implementasi pada Proyek | Fungsi Terkait |
 |---|---|---|
-| **Graph (Adjacency List)** | Pemodelan 15 lokasi & 22 jalan dua arah berbobot jarak Haversine | `buatGraph`, `hitungJarakMeter` |
+| **Graph (Adjacency List)** | Pemodelan 15 lokasi & 25 jalan dua arah berbobot jarak Haversine | `buatGraph`, `hitungJarakMeter` |
 | **BFS & Konektivitas** | Penelusuran melebar berbasis Queue, cek keterhubungan tujuan, animasi Mode Belajar | `bfs`, `semuaTerhubung` |
 | **DFS (Rekursi)** | Penelusuran mendalam berbasis rekursi dan visualisasi animasi cabang | `dfs` |
 | **Tree (Spanning Tree)** | Pembentukan relasi `induk` dan `anak` dari BFS serta cetak pohon berindentasi | `buatPohon` |

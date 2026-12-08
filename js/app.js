@@ -2,9 +2,9 @@
 // FILE APP.JS (Tahap 5: Interaksi + Hitung & Gambar Rute Sesuai Urutan)
 // =====================================================================
 
-// Koordinat tengah kampus ITS Sukolilo sebagai titik fokus awal peta
-const KOORDINAT_TENGAH_ITS = [-7.2819, 112.7949];
-const ZOOM_AWAL = 16;
+// Koordinat tengah area ITS Sukolilo - Surabaya Timur agar 19 titik langsung terlihat
+const KOORDINAT_TENGAH_ITS = [-7.2802, 112.7965];
+const ZOOM_AWAL = 14;
 
 // Warna berbeda untuk setiap ruas perjalanan di peta dan strip di panel hasil
 const WARNA_RUAS = [
@@ -602,9 +602,9 @@ function buatJalurHalusKendaraan(hasilRute) {
     const titikA = daftarTitikUtama[i];
     const titikB = daftarTitikUtama[i + 1];
 
-    // Hitung jumlah langkah berdasarkan jarak segmen supaya kecepatan kendaraan stabil
+    // Hitung jumlah langkah lebih banyak (~2x lebih lambat) agar gerakan motor mudah diamati
     const jarakSegmen = hitungJarakMeter(titikA[0], titikA[1], titikB[0], titikB[1]);
-    const jumlahLangkah = Math.max(12, Math.round(jarakSegmen / 8));
+    const jumlahLangkah = Math.min(120, Math.max(24, Math.round(jarakSegmen / 4)));
 
     for (let langkah = 0; langkah < jumlahLangkah; langkah++) {
       const fraksi = langkah / jumlahLangkah;
