@@ -40,6 +40,17 @@ body {
   overflow-y: auto;
   display: flex;
   flex-direction: column;
+  scrollbar-width: thin;
+  scrollbar-color: #b7c6be transparent;
+}
+
+.panel-kiri::-webkit-scrollbar {
+  width: 6px;
+}
+
+.panel-kiri::-webkit-scrollbar-thumb {
+  background-color: #b7c6be;
+  border-radius: 999px;
 }
 
 /* Header menggunakan gradasi tema Sage ke Lavender */
@@ -47,6 +58,7 @@ body {
   background: linear-gradient(135deg, var(--sage) 0%, var(--lavender) 100%);
   color: #ffffff;
   padding: 20px;
+  box-shadow: 0 3px 10px rgba(36, 48, 42, 0.1);
 }
 
 .header-panel h1 {
@@ -193,10 +205,18 @@ body {
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
+  box-shadow: 0 4px 12px rgba(111, 154, 132, 0.28);
+  transition: transform 0.15s ease, opacity 0.15s ease;
 }
 
 .tombol-utama:hover {
-  opacity: 0.92;
+  opacity: 0.94;
+}
+
+.tombol-utama:active,
+.tombol-sekunder:active,
+.tombol-belajar:active {
+  transform: scale(0.98);
 }
 
 .tombol-sekunder {
@@ -209,6 +229,7 @@ body {
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.15s ease;
 }
 
 .tombol-sekunder:hover {
@@ -374,7 +395,7 @@ body {
 }
 
 .angka-total {
-  font-size: 24px;
+  font-size: 26px;
   font-weight: 700;
   letter-spacing: 0.3px;
 }
@@ -525,6 +546,80 @@ body {
   cursor: pointer;
 }
 
+/* Catatan: hindari mengubah transform pada marker Leaflet agar posisi translate3d tidak bergeser */
+.marker-lokasi:hover,
+.marker-awal:hover,
+.marker-tujuan:hover,
+.marker-belajar:hover {
+  filter: brightness(1.08);
+  box-shadow: 0 0 0 4px rgba(140, 126, 194, 0.35), 0 3px 8px rgba(0, 0, 0, 0.4);
+}
+
+/* Tooltip nama lokasi lebih bersih dan mudah dibaca */
+.leaflet-tooltip {
+  border-radius: 8px;
+  border: 1px solid var(--batas-kartu);
+  padding: 4px 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--teks-utama);
+  box-shadow: 0 3px 10px rgba(36, 48, 42, 0.15);
+}
+
+/* Legenda ringkas di atas peta */
+.legenda-peta {
+  position: absolute;
+  bottom: 24px;
+  left: 14px;
+  z-index: 500;
+  background-color: rgba(255, 255, 255, 0.94);
+  border: 1px solid var(--batas-kartu);
+  border-radius: 12px;
+  padding: 8px 12px;
+  box-shadow: 0 4px 12px rgba(36, 48, 42, 0.12);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+  color: var(--teks-utama);
+}
+
+.item-legenda {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.contoh-titik {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  color: #ffffff;
+  font-size: 9px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.contoh-biasa {
+  background: linear-gradient(135deg, var(--sage) 0%, var(--lavender) 100%);
+}
+
+.contoh-awal {
+  background-color: #2f9e62;
+}
+
+.contoh-tujuan {
+  background-color: #e67e22;
+}
+
+.contoh-belajar {
+  background-color: #8b5cf6;
+}
+
 /* Tampilan untuk layar HP: peta di atas, panel pindah ke bawah */
 @media (max-width: 768px) {
   .wadah-utama {
@@ -536,14 +631,55 @@ body {
 
   .wadah-peta {
     width: 100%;
-    height: 55vh;
+    height: 48vh;
+    min-height: 290px;
   }
 
   .panel-kiri {
     width: 100%;
     min-width: 100%;
     height: auto;
+    overflow-y: visible;
     border-right: none;
     border-top: 1px solid var(--batas-kartu);
+  }
+
+  .header-panel {
+    padding: 16px;
+  }
+
+  .header-panel h1 {
+    font-size: 18px;
+  }
+
+  .isi-panel {
+    padding: 12px;
+    gap: 12px;
+  }
+
+  .kartu {
+    padding: 14px;
+  }
+
+  .angka-total {
+    font-size: 22px;
+  }
+
+  .legenda-peta {
+    bottom: 10px;
+    left: 10px;
+    padding: 6px 9px;
+    gap: 8px;
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 420px) {
+  .baris-tombol-belajar {
+    flex-direction: column;
+  }
+
+  .tombol-belajar {
+    width: 100%;
   }
 }

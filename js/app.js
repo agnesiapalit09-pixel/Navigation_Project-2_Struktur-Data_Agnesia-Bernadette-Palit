@@ -739,3 +739,8 @@ document.getElementById("tombolDfs").addEventListener("click", function () {
 });
 
 document.getElementById("tombolPohon").addEventListener("click", tampilkanPohonBfs);
+
+// Pastikan ukuran peta Leaflet menyesuaikan ulang jika jendela browser atau orientasi HP berubah
+window.addEventListener("resize", function () {
+  peta.invalidateSize();
+});
