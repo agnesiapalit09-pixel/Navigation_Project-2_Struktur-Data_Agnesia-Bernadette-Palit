@@ -411,6 +411,25 @@ body {
   color: var(--teks-utama);
 }
 
+/* Tombol putar ulang animasi kendaraan di Kartu 3 */
+.tombol-animasi {
+  margin-top: 10px;
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid var(--sage);
+  border-radius: 9px;
+  background-color: #f3f8f5;
+  color: var(--sage-gelap);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.tombol-animasi:hover {
+  background-color: #e4efe8;
+}
+
 /* Kartu Mode Belajar */
 .baris-tombol-belajar {
   display: flex;
@@ -553,6 +572,20 @@ body {
 .marker-belajar:hover {
   filter: brightness(1.08);
   box-shadow: 0 0 0 4px rgba(140, 126, 194, 0.35), 0 3px 8px rgba(0, 0, 0, 0.4);
+}
+
+/* Ikon kendaraan yang bergerak di sepanjang rute */
+.marker-kendaraan {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background-color: #ffffff;
+  border: 3px solid var(--sage-gelap);
+  box-shadow: 0 3px 10px rgba(36, 48, 42, 0.45);
+  font-size: 17px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 /* Tooltip nama lokasi lebih bersih dan mudah dibaca */

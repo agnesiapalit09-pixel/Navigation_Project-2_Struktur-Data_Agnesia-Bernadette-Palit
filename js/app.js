@@ -38,6 +38,9 @@ let titikAwal = null;     // Menyimpan id lokasi awal, contoh: "masjid"
 let daftarTujuan = [];    // Menyimpan array id tujuan sesuai urutan klik
 const objekMarker = {};   // Kamus idLokasi -> objek L.marker agar mudah ubah ikon
 let timerAnimasiBelajar = null; // Menyimpan id interval animasi BFS/DFS agar bisa dihentikan
+let timerAnimasiKendaraan = null; // Menyimpan id interval animasi kendaraan
+let markerKendaraan = null;       // Marker ikon kendaraan di peta
+let hasilRuteTerakhir = null;     // Menyimpan hasil rute aktif untuk fitur putar ulang animasi
 
 // Fungsi pembantu untuk mencari data satu lokasi berdasarkan id-nya
 function cariLokasiById(idLokasi) {
@@ -189,6 +192,8 @@ function resetPilihan() {
 
 // Menghapus garis rute di peta dan menyembunyikan Kartu 3 serta pesan peringatan
 function sembunyikanHasilRute() {
+  hentikanAnimasiKendaraan();
+  hasilRuteTerakhir = null;
   layerRute.clearLayers();
   document.getElementById("kartuHasilRute").hidden = true;
   document.getElementById("pesanPeringatan").hidden = true;
@@ -549,10 +554,108 @@ function jalankanHitungRute() {
     hasilPembanding = hasilUrutan;
   }
 
+  hasilRuteTerakhir = hasilUtama;
   gambarRuteDiPeta(hasilUtama);
   // Perbarui angka marker tujuan di peta sesuai urutan kunjungan sebenarnya
   perbaruiSemuaMarker(hasilUtama.urutan);
   tampilkanPanelHasilRute(hasilUtama, hasilPembanding, modeAktif);
+  mulaiAnimasiKendaraan(hasilUtama);
+}
+
+// =====================================================================
+// FITUR TAMBAHAN: ANIMASI KENDARAAN BERGERAK DI SEPANJANG RUTE
+// =====================================================================
+
+// Menghentikan timer gerak kendaraan dan menghapus ikonnya dari peta
+function hentikanAnimasiKendaraan() {
+  if (timerAnimasiKendaraan !== null) {
+    clearInterval(timerAnimasiKendaraan);
+    timerAnimasiKendaraan = null;
+  }
+  if (markerKendaraan !== null) {
+    peta.removeLayer(markerKendaraan);
+    markerKendaraan = null;
+  }
+}
+
+// Menyusun daftar titik halus (interpolasi linear) dari seluruh ruas rute
+// agar kendaraan melaju mulus, bukan melompat dari satu node ke node berikutnya.
+function buatJalurHalusKendaraan(hasilRute) {
+  const daftarTitikUtama = [];
+
+  for (let i = 0; i < hasilRute.ruas.length; i++) {
+    const jalurRuas = hasilRute.ruas[i].jalur;
+    for (let j = 0; j < jalurRuas.length; j++) {
+      // Hindari duplikasi titik sambungan antara akhir ruas i dan awal ruas i+1
+      if (i > 0 && j === 0) {
+        continue;
+      }
+      const lokasi = cariLokasiById(jalurRuas[j]);
+      if (lokasi !== null) {
+        daftarTitikUtama.push([lokasi.lat, lokasi.lng]);
+      }
+    }
+  }
+
+  const titikHalus = [];
+  for (let i = 0; i < daftarTitikUtama.length - 1; i++) {
+    const titikA = daftarTitikUtama[i];
+    const titikB = daftarTitikUtama[i + 1];
+
+    // Hitung jumlah langkah berdasarkan jarak segmen supaya kecepatan kendaraan stabil
+    const jarakSegmen = hitungJarakMeter(titikA[0], titikA[1], titikB[0], titikB[1]);
+    const jumlahLangkah = Math.max(12, Math.round(jarakSegmen / 8));
+
+    for (let langkah = 0; langkah < jumlahLangkah; langkah++) {
+      const fraksi = langkah / jumlahLangkah;
+      const lat = titikA[0] + (titikB[0] - titikA[0]) * fraksi;
+      const lng = titikA[1] + (titikB[1] - titikA[1]) * fraksi;
+      titikHalus.push([lat, lng]);
+    }
+  }
+
+  // Pastikan titik tujuan paling akhir ikut masuk
+  if (daftarTitikUtama.length > 0) {
+    titikHalus.push(daftarTitikUtama[daftarTitikUtama.length - 1]);
+  }
+
+  return titikHalus;
+}
+
+// Memulai gerakan ikon kendaraan dari titik awal sampai tujuan terakhir
+function mulaiAnimasiKendaraan(hasilRute) {
+  hentikanAnimasiKendaraan();
+
+  const titikHalus = buatJalurHalusKendaraan(hasilRute);
+  if (titikHalus.length === 0) {
+    return;
+  }
+
+  const ikonKendaraan = L.divIcon({
+    className: "marker-kendaraan",
+    html: "🛵",
+    iconSize: [32, 32],
+    iconAnchor: [16, 16]
+  });
+
+  // zIndexOffset besar memastikan ikon kendaraan selalu berada di atas marker & garis rute
+  markerKendaraan = L.marker(titikHalus[0], {
+    icon: ikonKendaraan,
+    zIndexOffset: 1000
+  }).addTo(peta);
+
+  let indeks = 0;
+  timerAnimasiKendaraan = setInterval(function () {
+    indeks = indeks + 1;
+    if (indeks >= titikHalus.length) {
+      // Berhenti setelah sampai di tujuan terakhir (ikon tetap terparkir di tujuan akhir)
+      clearInterval(timerAnimasiKendaraan);
+      timerAnimasiKendaraan = null;
+      return;
+    }
+
+    markerKendaraan.setLatLng(titikHalus[indeks]);
+  }, 30);
 }
 
 // =====================================================================
@@ -600,6 +703,7 @@ function resetSemuaMarkerKeBiasa() {
 
 // Menyalakan marker berwarna ungu satu per satu secara bertahap sesuai urutan BFS/DFS
 function jalankanAnimasiPenelusuran(namaAlgoritma, urutanNode, idTombolAktif) {
+  hentikanAnimasiKendaraan();
   hentikanAnimasiBelajar();
   document.getElementById("peringatanBelajar").hidden = true;
 
@@ -677,6 +781,7 @@ function susunTeksPohon(pohon) {
 }
 
 function tampilkanPohonBfs() {
+  hentikanAnimasiKendaraan();
   hentikanAnimasiBelajar();
   document.getElementById("peringatanBelajar").hidden = true;
 
@@ -723,9 +828,14 @@ for (let i = 0; i < daftarRadioMode.length; i++) {
   });
 }
 
-// Menghubungkan tombol Hitung Rute dan Reset
+// Menghubungkan tombol Hitung Rute, Reset, dan Putar Ulang Animasi
 document.getElementById("tombolHitung").addEventListener("click", jalankanHitungRute);
 document.getElementById("tombolReset").addEventListener("click", resetPilihan);
+document.getElementById("tombolUlangAnimasi").addEventListener("click", function () {
+  if (hasilRuteTerakhir !== null) {
+    mulaiAnimasiKendaraan(hasilRuteTerakhir);
+  }
+});
 
 // Menghubungkan tombol-tombol Mode Belajar
 document.getElementById("tombolBfs").addEventListener("click", function () {
