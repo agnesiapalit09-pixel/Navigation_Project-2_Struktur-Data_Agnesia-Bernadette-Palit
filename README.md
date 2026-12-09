@@ -1,7 +1,4 @@
-# Aplikasi Navigasi Multi Tujuan — Kampus ITS Sukolilo
-
-Proyek 2 Mata Kuliah **Struktur Data dan Analisa Algoritma (EC234303)**  
-Departemen Teknik Komputer, Institut Teknologi Sepuluh Nopember (ITS)
+# Aplikasi Navigasi Multi Tujuan — Kampus ITS dan Sekitarnya
 
 Aplikasi web interaktif mirip fitur *multi-stop* pada layanan ojek/taksi online, khusus untuk area kampus **ITS Sukolilo, Surabaya**. Pengguna dapat memilih satu titik awal dan beberapa titik tujuan langsung di peta, membandingkan mode rute **Sesuai Urutan** vs **Otomatis (Greedy)**, serta mempelajari cara kerja algoritma **BFS, DFS, Tree, dan Dijkstra** secara visual tanpa menggunakan API routing eksternal maupun framework.
 
