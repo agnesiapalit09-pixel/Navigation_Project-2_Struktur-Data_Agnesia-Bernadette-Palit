@@ -1,39 +1,115 @@
-# Aplikasi Navigasi Multi Tujuan — Kampus ITS dan Sekitarnya
+# Aplikasi Navigasi Multi Tujuan — Kampus ITS & Sekitarnya
 
-Aplikasi web interaktif mirip fitur *multi-stop* pada layanan ojek/taksi online, khusus untuk area kampus **ITS Sukolilo, Surabaya**. Pengguna dapat memilih satu titik awal dan beberapa titik tujuan langsung di peta, membandingkan mode rute **Sesuai Urutan** vs **Otomatis (Greedy)**, serta mempelajari cara kerja algoritma **BFS, DFS, Tree, dan Dijkstra** secara visual tanpa menggunakan API routing eksternal maupun framework.
+Proyek 2 Mata Kuliah **Struktur Data dan Analisa Algoritma (EC234303)**  
+Teknik Komputer — Institut Teknologi Sepuluh Nopember (ITS)
+
+Aplikasi web sederhana untuk menentukan rute perjalanan ke beberapa tempat sekaligus (mirip fitur multi-tujuan di Grab/Gojek) di area kampus **ITS Sukolilo** dan sekitarnya. Semua perhitungan jalur dibuat sendiri dengan HTML, CSS, dan JavaScript biasa tanpa memakai layanan peta rute berbayar atau framework.
 
 ---
 
-## Fitur Utama
+## Deskripsi Fitur
 
-1. **Pemilihan Multi-Titik Langsung di Peta**
-   - Klik marker pertama untuk menentukan **Titik Awal (`S`)**, klik marker berikutnya untuk menambah **Tujuan (`1, 2, 3, ...`)**, klik lagi tujuan untuk membatalkan, atau hapus lewat tombol `×` di panel.
-   - Mencakup **15 lokasi** di kampus ITS Sukolilo dan area Surabaya Timur (Galaxy Mall, Apartemen Educity, Pakuwon City Mall, dan San Antonio).
-2. **Dua Mode Perhitungan Rute & Perbandingan Alternatif**
-   - **Sesuai Urutan:** Mengunjungi seluruh tujuan persis mengikuti urutan input pengguna.
-   - **Otomatis (Greedy):** Mengunjungi tujuan belum terlewati yang paling dekat **lewat jalan** dari posisi terakhir (*Nearest Neighbor*).
-   - **Bandingkan 2+ Rute ke Titik yang Sama:** Jika tujuan tunggal punya beberapa jalur berbeda di graph, aplikasi menampilkan hingga 3 alternatif rute yang bisa diklik dan dibandingkan langsung di peta.
-3. **Visualisasi Rute Berwarna di Peta**
-   - Setiap ruas rute digambar dengan warna berbeda di atas alas garis putih.
-   - Ruas yang lebih awal digambar lebih tebal agar ruas yang melewati jalan yang sama tetap terlihat keduanya.
-   - Angka marker tujuan otomatis menyesuaikan urutan kunjungan sebenarnya dan peta otomatis zoom ke seluruh rute.
-4. **Mode Belajar (Visualisasi Struktur Data & Algoritma)**
-   - **Animasi BFS & DFS:** Menyalakan marker satu per satu berwarna ungu bernomor (`1..15`) beserta daftar urutan penelusurannya.
-   - **Tampilan Tree:** Membangun *Spanning Tree* dari BFS dan menampilkannya sebagai diagram pohon berindentasi (`induk → anak`).
-5. **Animasi Kendaraan**
-   - Ikon kendaraan (`🛵`) bergerak mulus menyusuri rute setelah perhitungan selesai, lengkap dengan tombol **Putar Ulang Animasi**.
-6. **Tampilan Responsif (Desktop & HP)**
-   - Menggunakan tema gradasi **Sage ke Lavender**, panel kontrol di kiri untuk layar lebar dan pindah ke bawah peta pada layar HP.
+### 1. Pilih Titik Awal & Banyak Tujuan di Peta
+- Tersedia **15 titik lokasi** (area kampus ITS Sukolilo serta Galaxy Mall, Apartemen Educity, Pakuwon City Mall, dan San Antonio) yang terhubung oleh **25 jalan dua arah**.
+- Klik marker pertama untuk menjadikannya **Titik Awal (`S`)** berwarna sage gelap.
+- Klik marker lain untuk menambah **Titik Tujuan (`1, 2, 3, ...`)** berwarna ungu gelap.
+- Klik lagi tujuan yang sudah dipilih untuk membatalkannya, hapus satu per satu lewat tombol **`×`** di panel kiri, atau tekan **Reset** untuk mengosongkan semua pilihan.
+
+### 2. Dua Mode Pencarian Rute + Perbandingan Otomatis
+- **Sesuai Urutan:** Perjalanan mengunjungi semua tujuan persis mengikuti urutan yang kamu pilih.
+- **Otomatis (Greedy):** Mengabaikan urutan klik; dari posisi terakhir, aplikasi selalu mencari tujuan berikutnya yang jarak jalannya paling dekat.
+- Setiap kali menekan **Hitung Rute**, aplikasi menghitung kedua mode sekaligus sehingga langsung tampil perbandingan total jaraknya di panel hasil.
+
+### 3. Bandingkan 2 atau Lebih Rute ke Titik yang Sama
+- Jika kamu hanya memilih **1 tujuan** dan terdapat lebih dari satu jalur yang bisa dilewati di peta, muncul daftar **Rute 1 (Terpendek)**, **Rute 2**, dan **Rute 3** di panel hasil.
+- Rute alternatif ditampilkan sebagai garis abu-abu putus-putus di peta, dan kamu bisa mengklik tiap kartu rute untuk menukar jalur aktifnya langsung di peta.
+
+### 4. Tampilan Rute, Angka Jarak, & Animasi Motor
+- Jalur utama digambar berwarna **hijau terang** dengan garis alas putih di bawahnya; ruas yang lebih awal dibuat lebih tebal agar ruas yang melewati jalan sama tetap terlihat keduanya, dan peta otomatis zoom ke seluruh rute.
+- Jarak antar titik (dalam meter) langsung muncul di tengah garis jalan pada peta **dan** tertulis lengkap di rincian ruas pada panel samping, beserta kotak total jarak tempuh.
+- Setelah rute dihitung, ikon motor (`🛵`) berjalan menyusuri seluruh rute secara perlahan agar mudah diamati, lengkap dengan tombol **Putar Ulang Animasi Kendaraan**.
+
+### 5. Mode Belajar (BFS, DFS, & Tree)
+- **Jalankan BFS & Jalankan DFS:** Menyalakan marker satu per satu berwarna ungu cerah bernomor (`1..15`) sesuai urutan penelusuran algoritma, sekaligus menampilkan daftar urutannya ke bawah seperti list.
+- **Tampilkan Pohon:** Membentuk struktur **Tree** (akar, induk, dan anak) dari hasil penelusuran BFS dan menampilkannya secara berindentasi di panel.
+
+### 6. Legenda Peta & Tampilan Responsif (Laptop & HP)
+- Sudut kiri-bawah peta dilengkapi legenda warna marker (`Lokasi`, `Awal S`, `Tujuan 1`, dan `BFS/DFS`).
+- Di layar laptop/desktop panel berada di kiri peta, sedangkan saat dibuka di HP panel otomatis pindah ke bawah peta agar tetap nyaman dipakai.
 
 ---
 
 ## Cara Menjalankan
 
-Aplikasi ini dibangun hanya dengan **HTML, CSS, dan JavaScript murni** tanpa `npm` atau *build tool*:
+1. Pastikan ada koneksi internet (untuk menampilkan peta OpenStreetMap dan Leaflet).
+2. Buka file `index.html` dengan cara **klik dua kali** di File Explorer, atau lewat **Live Server** di VS Code.
+3. Klik satu titik awal di peta, pilih tujuan, lalu tekan **Hitung Rute**.
 
-1. Pastikan komputer terhubung ke internet (dibutuhkan untuk memuat library **Leaflet 1.9.4** dari CDN jsDelivr dan tile peta **OpenStreetMap**).
-2. Buka file `index.html` dengan **double-click** langsung di File Explorer, atau gunakan ekstensi **Live Server** di VS Code (klik kanan `index.html` → *Open with Live Server*).
-3. *(Opsional)* Jika ingin menyesuaikan koordinat gedung di kampus ITS agar lebih presisi dengan kondisi lapangan terbaru, ubah nilai `lat` dan `lng` pada `js/data.js` berdasarkan titik dari Google Maps atau OpenStreetMap.
+*(Jika ada titik lokasi yang ingin digeser posisinya, cukup ubah angka `lat` dan `lng` di file `js/data.js`.)*
+
+---
+
+## Contoh Rute & Jaraknya
+
+Berikut contoh perhitungan nyata langsung dari data lokasi di aplikasi:
+
+### 1. Contoh Multi-Tujuan (Sesuai Urutan vs Greedy)
+Misal pengguna memilih:
+- **Titik Awal (`S`):** Bundaran Gerbang Utama ITS
+- **Tujuan:** `1. Kantin Pusat`, `2. Taman Alumni`, `3. Pakuwon City Mall`
+
+**Mode Sesuai Urutan** (`S → Kantin Pusat → Taman Alumni → Pakuwon City Mall`):
+- **Ruas 1 (Gerbang Utama → Kantin Pusat):**  
+  Gerbang Utama —(`239 m`)→ Taman Alumni —(`156 m`)→ Masjid Manarul Ilmi —(`220 m`)→ Rektorat ITS —(`282 m`)→ Kantin Pusat = **`897 m`**
+- **Ruas 2 (Kantin Pusat → Taman Alumni):**  
+  Kantin Pusat —(`282 m`)→ Rektorat ITS —(`220 m`)→ Masjid Manarul Ilmi —(`156 m`)→ Taman Alumni = **`658 m`**
+- **Ruas 3 (Taman Alumni → Pakuwon City Mall):**  
+  Taman Alumni —(`156 m`)→ Masjid Manarul Ilmi —(`220 m`)→ Rektorat ITS —(`282 m`)→ Kantin Pusat —(`160 m`)→ Teknik Informatika (TC) —(`985 m`)→ Pakuwon City Mall = **`1.803 m`**
+- **Total Jarak:** **`3.358 m`**
+
+**Mode Otomatis (Greedy)** (`S → Taman Alumni → Kantin Pusat → Pakuwon City Mall`):
+- **Ruas 1 (Gerbang Utama → Taman Alumni):**  
+  Gerbang Utama —(`239 m`)→ Taman Alumni = **`239 m`**
+- **Ruas 2 (Taman Alumni → Kantin Pusat):**  
+  Taman Alumni —(`156 m`)→ Masjid Manarul Ilmi —(`220 m`)→ Rektorat ITS —(`282 m`)→ Kantin Pusat = **`658 m`**
+- **Ruas 3 (Kantin Pusat → Pakuwon City Mall):**  
+  Kantin Pusat —(`160 m`)→ Teknik Informatika (TC) —(`985 m`)→ Pakuwon City Mall = **`1.145 m`**
+- **Total Jarak:** **`2.042 m`** *(lebih hemat **`1.316 m`** dibanding mode Sesuai Urutan)*
+
+### 2. Contoh Bandingkan 2 Rute ke Titik yang Sama
+Misal hanya memilih 1 tujuan dari **Bundaran Gerbang Utama ITS** ke **Masjid Manarul Ilmi**:
+- **Rute 1 (Terpendek):** Gerbang Utama —(`239 m`)→ Taman Alumni —(`156 m`)→ Masjid Manarul Ilmi = **`395 m`**
+- **Rute 2 (+89 m):** Gerbang Utama —(`305 m`)→ Tower 1 (Menara Sains / MIPA Tower) —(`179 m`)→ Masjid Manarul Ilmi = **`484 m`**
+
+---
+
+## Penjelasan Singkat Algoritma (`js/algoritma.js`)
+
+- **Haversine (`hitungJarakMeter`):** Menghitung jarak dua titik koordinat di permukaan bumi dalam satuan meter.
+- **Graph (`buatGraph`):** Menyimpan daftar 15 lokasi dan 25 jalan dua arah agar mudah dicari tetangga terdekatnya.
+- **BFS (`bfs` & `semuaTerhubung`):** Menelusuri lokasi melebar lapis demi lapis dari yang terdekat dulu. Dipakai juga untuk memastikan semua tujuan bisa dijangkau dari titik awal.
+- **DFS (`dfs`):** Menelusuri lokasi sedalam mungkin ke satu jalur dulu sampai mentok, baru pindah ke jalur lain.
+- **Tree (`buatPohon`):** Menyusun hubungan titik asal dan titik-titik yang dikunjungi (induk dan anak) dari hasil BFS, lalu menampilkannya sebagai daftar bertingkat.
+- **Dijkstra (`dijkstra`):** Mencari jalur jalan terpendek dari satu tempat ke tempat lain.
+- **Sesuai Urutan (`ruteSesuaiUrutan`):** Menggabungkan jalur Dijkstra satu per satu sesuai urutan yang kamu pilih.
+- **Greedy (`ruteGreedy`):** Dari posisi terakhir, selalu mencari tujuan yang belum dikunjungi dengan jarak jalan paling dekat (*Nearest Neighbor*), lalu mengulanginya sampai semua tujuan selesai.
+- **Alternatif Rute (`cariAlternatifRute`):** Mencoba memblokir jalan utama satu per satu untuk menemukan jalur lain menuju titik tujuan yang sama.
+
+> **Catatan tentang Greedy:**  
+> Mode **Otomatis (Greedy)** memang sering lebih singkat dibanding rute acak, tetapi **tidak selalu menghasilkan total jarak paling pendek**. Karena Greedy hanya memilih tujuan terdekat di langkah saat ini tanpa memikirkan tujuan-tujuan setelahnya, kadang rute di akhir perjalanan justru jadi memutar lebih jauh.
+
+---
+
+## Kaitan dengan Materi EAS
+
+| Materi EAS | Dipakai Untuk Apa di Aplikasi Ini? | Nama Fungsi |
+|---|---|---|
+| **Graph** | Menyimpan titik lokasi dan jalan penghubungnya | `buatGraph` |
+| **BFS** | Menelusuri titik lapis demi lapis & cek keterhubungan | `bfs`, `semuaTerhubung` |
+| **DFS** | Menelusuri satu jalur sampai ujung sebelum balik | `dfs` |
+| **Tree** | Menampilkan susunan cabang hasil penelusuran BFS | `buatPohon` |
+| **Dijkstra** | Mencari jalan paling pendek antar dua titik | `dijkstra` |
+| **Greedy** | Memilih tujuan terdekat berikutnya satu per satu | `ruteGreedy` |
 
 ---
 
@@ -41,88 +117,20 @@ Aplikasi ini dibangun hanya dengan **HTML, CSS, dan JavaScript murni** tanpa `np
 
 ```text
 .
-├── index.html          # Kerangka halaman utama dan urutan pemuatan script
-├── css/
-│   └── style.css       # Tata letak desktop/HP, kartu panel, marker, tema Sage–Lavender
-├── js/
-│   ├── data.js         # Data 15 lokasi (node) dan 25 jalan dua arah (edge)
-│   ├── algoritma.js    # Seluruh algoritma (Haversine, Graph, BFS, DFS, Tree, Dijkstra, Greedy)
-│   └── app.js          # Inisialisasi peta Leaflet, interaksi klik, gambar rute, animasi
-└── README.md           # Dokumentasi proyek
+├── index.html        # Kerangka tampilan halaman
+├── css/style.css     # Warna tema, kartu panel, marker, dan tampilan HP
+├── js/data.js        # Daftar 15 lokasi dan 25 jalan penghubung
+├── js/algoritma.js   # Semua rumus dan algoritma pencarian rute
+├── js/app.js         # Peta, tombol, animasi motor, dan interaksi klik
+└── README.md         # Penjelasan proyek
 ```
-
-Urutan pemuatan `<script>` di `index.html`:
-`Leaflet JS` → `js/data.js` → `js/algoritma.js` → `js/app.js`.
-
----
-
-## Penjelasan Tiap Algoritma (`js/algoritma.js`)
-
-### 1. Rumus Haversine — `hitungJarakMeter(lat1, lng1, lat2, lng2)`
-Karena bumi berbentuk mendekati bola, jarak antara dua koordinat GPS tidak dihitung dengan rumus jarak bidang datar biasa, melainkan memakai rumus **Haversine**. Sudut lintang dan bujur diubah ke radian terlebih dahulu, lalu dikalikan radius bumi (`6.371.000 m`) dan dibulatkan ke meter terdekat.
-
-### 2. Representasi Graph — `buatGraph(daftarLokasi, daftarJalan)`
-Mengubah array lokasi dan pasangan jalan menjadi struktur **Adjacency List**, misalnya:
-```js
-{
-  perpus: [
-    { ke: "rektorat", jarak: 134 },
-    { ke: "elektro", jarak: 173 }
-  ]
-}
-```
-Setiap jalan dimasukkan dua arah (`A → B` dan `B → A`) dengan bobot jarak otomatis dari `hitungJarakMeter()` (total 15 simpul dan 25 jalan dua arah).
-
-### 3. Breadth-First Search — `bfs(graph, idAwal)` & `semuaTerhubung(graph, idAwal, daftarTujuan)`
-Menelusuri graph **melebar lapis demi lapis** memakai struktur data **Queue (FIFO)** dengan `.push()` dan `.shift()`. Fungsi `semuaTerhubung()` memanfaatkan hasil BFS untuk memastikan setiap tujuan bisa dijangkau dari titik awal sebelum perhitungan rute dijalankan.
-
-### 4. Depth-First Search — `dfs(graph, idAwal)`
-Menelusuri graph **sedalam mungkin** mengikuti satu cabang sampai ujung sebelum mundur (*backtrack*) ke cabang lain, ditulis menggunakan **rekursi**.
-
-### 5. Struktur Data Tree — `buatPohon(graph, idAwal)`
-Membangun **Spanning Tree** dari hasil penelusuran BFS mulai dari `idAwal`. Titik awal menjadi akar (`induk: null`), dan setiap simpul baru yang ditemukan mencatat siapa `induk`-nya sekaligus masuk ke daftar `anak` milik induk tersebut. Di panel **Mode Belajar**, tree ditampilkan secara rekursif dalam bentuk pohon berindentasi.
-
-### 6. Algoritma Dijkstra — `dijkstra(graph, asal, tujuan)`
-Mencari jalur terpendek dari `asal` ke `tujuan` pada graph berbobot non-negatif (versi sederhana tanpa *heap*):
-1. Set jarak semua simpul ke `Infinity`, kecuali `asal = 0`.
-2. Di setiap langkah, cari satu simpul yang belum diproses dengan jarak terkecil memakai perulangan `for` biasa.
-3. Lakukan **relaksasi** ke seluruh tetangganya: jika jarak lewat simpul sekarang lebih kecil, perbarui jarak dan simpan catatan `sebelumnya`.
-4. Susun jalur secara mundur dari `tujuan` ke `asal` mengikuti catatan `sebelumnya`, lalu balikkan urutannya.
-
-### 7. Rute Sesuai Urutan — `ruteSesuaiUrutan(graph, titikAwal, daftarTujuan)`
-Mengunjungi tujuan persis mengikuti urutan yang dipilih pengguna (`S → 1 → 2 → ...`). Setiap ruas antar dua titik dicari jalur terpendeknya lewat jalan menggunakan `dijkstra()`.
-
-### 8. Rute Otomatis (Greedy) — `ruteGreedy(graph, titikAwal, daftarTujuan)`
-Mengabaikan urutan klik pengguna dan menerapkan strategi **Nearest Neighbor**: dari posisi sekarang, hitung jarak **lewat jalan (memakai `dijkstra()`)** ke seluruh tujuan yang tersisa, lalu pilih tujuan dengan jarak paling kecil. Ulangi hingga seluruh tujuan habis dikunjungi.
-
-### 9. Alternatif Rute ke Titik yang Sama — `cariAlternatifRute(graph, asal, tujuan, batasJumlah)`
-Mencari hingga 3 jalur berbeda menuju titik tujuan yang sama dengan cara memblokir sementara setiap ruas jalan pada rute Dijkstra pertama satu per satu, lalu mengurutkannya dari jarak terpendek agar bisa dibandingkan langsung di peta dan di panel.
-
----
-
-## Kaitan dengan Materi EAS (EC234303)
-
-| Materi EAS | Implementasi pada Proyek | Fungsi Terkait |
-|---|---|---|
-| **Graph (Adjacency List)** | Pemodelan 15 lokasi & 25 jalan dua arah berbobot jarak Haversine | `buatGraph`, `hitungJarakMeter` |
-| **BFS & Konektivitas** | Penelusuran melebar berbasis Queue, cek keterhubungan tujuan, animasi Mode Belajar | `bfs`, `semuaTerhubung` |
-| **DFS (Rekursi)** | Penelusuran mendalam berbasis rekursi dan visualisasi animasi cabang | `dfs` |
-| **Tree (Spanning Tree)** | Pembentukan relasi `induk` dan `anak` dari BFS serta cetak pohon berindentasi | `buatPohon` |
-| **Shortest Path (Dijkstra)** | Penentuan rute jalan terpendek antar dua simpul tanpa heap dengan backtracking | `dijkstra` |
-| **Algoritma Greedy** | Pemilihan tujuan terdekat berikutnya secara lokal (*Nearest Neighbor*) | `ruteGreedy` |
-
-> **Catatan Penting tentang Greedy:**  
-> Mode **Otomatis (Greedy)** memang sering menghasilkan jarak lebih pendek dibanding urutan acak, **tetapi Greedy TIDAK selalu menghasilkan rute total terpendek (optimal global)**. Karena Greedy hanya memilih tujuan yang paling dekat pada langkah saat ini tanpa memperhitungkan posisi tujuan-tujuan berikutnya, keputusan yang terlihat hemat di awal bisa memaksa perjalanan memutar lebih jauh di akhir perjalanan (ciri khas pendekatan heuristik pada masalah *Traveling Salesman Problem*).
 
 ---
 
 ## Screenshot
 
-> *Tambahkan hasil tangkapan layar aplikasi saat dijalankan di browser pada bagian ini sebelum pengumpulan/presentasi:*
+*(Tambahkan tangkapan layar aplikasi di sini sebelum dikumpulkan)*
 
-- **Tampilan Desktop (Perhitungan Rute & Panel Hasil):**  
-  `![Tampilan Desktop](screenshots/desktop-rute.png)` *(ganti dengan path file screenshot milikmu)*
-- **Tampilan Mode Belajar (BFS / DFS / Tree):**  
-  `![Mode Belajar](screenshots/mode-belajar.png)` *(ganti dengan path file screenshot milikmu)*
-- **Tampilan Responsif HP:**  
-  `![Tampilan Mobile](screenshots/mobile-view.png)` *(ganti dengan path file screenshot milikmu)*
+- Tampilan Desktop: `![Desktop](screenshots/desktop.png)`
+- Mode Belajar (BFS / DFS / Tree): `![Mode Belajar](screenshots/mode-belajar.png)`
+- Tampilan HP: `![Mobile](screenshots/mobile.png)`
