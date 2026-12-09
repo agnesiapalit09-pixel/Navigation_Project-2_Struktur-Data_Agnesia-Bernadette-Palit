@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -5,18 +6,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Navigasi Multi Tujuan - Kampus ITS</title>
 
-  <!-- CSS bawaan Leaflet untuk menampilkan kontrol dan layer peta dengan benar -->
   <link
     rel="stylesheet"
     href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"
   >
 
-  <!-- CSS buatan kita sendiri -->
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
   <div class="wadah-utama">
-    <!-- Panel kiri berisi kontrol pemilihan titik dan nantinya hasil rute -->
     <aside class="panel-kiri">
       <header class="header-panel">
         <h1>Navigasi Multi Tujuan</h1>
@@ -24,7 +22,6 @@
       </header>
 
       <div class="isi-panel">
-        <!-- Kartu 1: Pemilihan titik awal dan daftar tujuan -->
         <section class="kartu">
           <h2>1. Pilih titik di peta</h2>
           <p class="teks-petunjuk">
@@ -32,7 +29,6 @@
             untuk menambah <strong>tujuan</strong>, dan klik tujuan lagi untuk membatalkan.
           </p>
 
-          <!-- Kotak titik awal -->
           <div class="bagian-titik">
             <span class="label-bagian">Titik Awal</span>
             <div id="wadahTitikAwal" class="item-titik kosong">
@@ -40,7 +36,6 @@
             </div>
           </div>
 
-          <!-- Daftar tujuan bernomor -->
           <div class="bagian-titik">
             <span class="label-bagian">Daftar Tujuan</span>
             <div id="wadahDaftarTujuan" class="daftar-tujuan">
@@ -53,7 +48,6 @@
           <p id="pesanPeringatan" class="pesan-peringatan" hidden></p>
         </section>
 
-        <!-- Kartu 2: Pilihan mode pencarian rute -->
         <section class="kartu">
           <h2>2. Pilih cara menjalankan rute</h2>
           <div class="daftar-mode">
@@ -83,7 +77,6 @@
           </div>
         </section>
 
-        <!-- Tombol aksi -->
         <div class="baris-tombol">
           <button id="tombolHitung" class="tombol-utama" type="button">
             Hitung Rute
@@ -93,17 +86,13 @@
           </button>
         </div>
 
-        <!-- Kartu 3: Hasil rute (disembunyikan sebelum rute dihitung) -->
         <section id="kartuHasilRute" class="kartu" hidden>
           <h2>3. Hasil rute</h2>
 
-          <!-- Urutan kunjungan ditampilkan sebagai chip -->
           <div id="wadahUrutanChip" class="wadah-chip"></div>
 
-          <!-- Rincian jarak dan jalan yang dilewati per ruas -->
           <div id="wadahDaftarRuas" class="daftar-ruas"></div>
 
-          <!-- Kotak gelap total jarak tempuh & estimasi waktu -->
           <div class="kotak-total">
             <div>
               <span class="label-total">Total Jarak Tempuh</span>
@@ -112,22 +101,18 @@
             <strong id="angkaTotalJarak" class="angka-total">0 m</strong>
           </div>
 
-          <!-- Kalimat perbandingan dengan mode lainnya -->
           <p id="teksPerbandingan" class="teks-perbandingan"></p>
 
-          <!-- Perbandingan 2 atau lebih rute alternatif (jika ada) ke titik yang sama -->
           <div id="wadahAlternatifRute" class="wadah-alternatif" hidden>
             <div class="judul-alternatif">Bandingkan Rute ke Titik yang Sama</div>
             <div id="daftarAlternatifRute" class="daftar-alternatif"></div>
           </div>
 
-          <!-- Tombol untuk memutar ulang animasi kendaraan di sepanjang rute -->
           <button id="tombolUlangAnimasi" class="tombol-animasi" type="button">
             🛵 Putar Ulang Animasi Kendaraan
           </button>
         </section>
 
-        <!-- Kartu Mode Belajar: animasi BFS, DFS, dan tampilan struktur Tree -->
         <section class="kartu">
           <h2>Mode Belajar</h2>
           <p class="teks-petunjuk">
@@ -153,11 +138,9 @@
       </div>
     </aside>
 
-    <!-- Wadah tempat Leaflet menggambar peta -->
     <main class="wadah-peta">
       <div id="peta"></div>
 
-      <!-- Legenda singkat di sudut peta untuk memudahkan pembacaan saat presentasi -->
       <div class="legenda-peta" aria-label="Legenda peta">
         <div class="item-legenda">
           <span class="contoh-titik contoh-biasa"></span>
@@ -179,7 +162,6 @@
     </main>
   </div>
 
-  <!-- Urutan script wajib: Leaflet -> data.js -> algoritma.js -> app.js -->
   <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="js/data.js"></script>
   <script src="js/algoritma.js"></script>
