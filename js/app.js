@@ -218,7 +218,7 @@ function perbaruiPanelTitik() {
   if (titikAwal === null) {
     wadahAwal.className = "item-titik kosong";
     wadahAwal.innerHTML =
-      '<span class="teks-kosong">Belum dipilih — klik satu titik di peta</span>';
+      '<span class="teks-kosong">Klik titik awal</span>';
   } else {
     const lokasiAwal = cariLokasiById(titikAwal);
     wadahAwal.className = "item-titik";
@@ -242,7 +242,7 @@ function perbaruiPanelTitik() {
     const kosong = document.createElement("div");
     kosong.className = "item-titik kosong";
     kosong.innerHTML =
-      '<span class="teks-kosong">Belum ada tujuan — klik titik berikutnya di peta</span>';
+      '<span class="teks-kosong">Klik titik berikutnya</span>';
     wadahTujuan.appendChild(kosong);
     return;
   }
