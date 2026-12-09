@@ -1,5 +1,3 @@
-// Daftar seluruh lokasi (node) di kampus ITS Sukolilo dan area sekitar Surabaya Timur.
-
 const daftarLokasi = [
   { id: "gerbangUtama", nama: "Bundaran Gerbang Utama ITS", lat: -7.274521068707533, lng: 112.79781463430038 },
   { id: "graha", nama: "Graha Sepuluh Nopember", lat: -7.276836433798195, lng: 112.79161915077606 },
@@ -18,9 +16,6 @@ const daftarLokasi = [
   { id: "sanAntonio", nama: "San Antonio", lat: -7.265399878432901, lng: 112.80425450925127}
 ];
 
-// Daftar jalan penghubung (edge) antar lokasi.
-// Setiap pasangan bersifat dua arah agar pengguna bisa pergi dan kembali lewat jalur yang sama.
-// Tidak semua lokasi dihubungkan langsung supaya algoritma pencarian rute benar-benar terpakai.
 const daftarJalan = [
   ["gerbangUtama", "tamanAlumni"],
   ["gerbangUtama", "tower1"],

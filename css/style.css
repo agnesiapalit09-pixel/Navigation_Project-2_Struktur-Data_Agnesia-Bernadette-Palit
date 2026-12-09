@@ -1,11 +1,9 @@
-/* Reset dasar agar jarak tepi browser seragam */
 * {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
 }
 
-/* Variabel warna tema Sage ke Lavender agar mudah diubah dari satu tempat */
 :root {
   --sage: #6f9a84;
   --sage-gelap: #4f7764;
@@ -23,7 +21,6 @@ body {
   background-color: var(--latar-panel);
 }
 
-/* Tata letak utama: panel kiri 380px + peta memenuhi sisa layar */
 .wadah-utama {
   display: flex;
   height: 100vh;
@@ -53,7 +50,6 @@ body {
   border-radius: 999px;
 }
 
-/* Header menggunakan gradasi tema Sage ke Lavender */
 .header-panel {
   background: linear-gradient(135deg, var(--sage) 0%, var(--lavender) 100%);
   color: #ffffff;
@@ -79,7 +75,6 @@ body {
   gap: 14px;
 }
 
-/* Kartu putih bersudut membulat di dalam panel */
 .kartu {
   background-color: #ffffff;
   border: 1px solid var(--batas-kartu);
@@ -101,7 +96,6 @@ body {
   margin-bottom: 12px;
 }
 
-/* Bagian titik awal & daftar tujuan di Kartu 1 */
 .bagian-titik {
   margin-top: 10px;
 }
@@ -147,7 +141,6 @@ body {
   color: var(--teks-utama);
 }
 
-/* Lencana bulat di panel: hijau untuk "S" dan oranye untuk nomor tujuan */
 .lencana {
   width: 24px;
   height: 24px;
@@ -169,7 +162,6 @@ body {
   background-color: #512da8;
 }
 
-/* Tombol hapus kecil (×) pada tiap tujuan */
 .tombol-hapus {
   width: 24px;
   height: 24px;
@@ -188,13 +180,11 @@ body {
   color: #c0392b;
 }
 
-/* Baris tombol aksi */
 .baris-tombol {
   display: flex;
   gap: 10px;
 }
 
-/* Tombol utama dengan gradasi tema Sage ke Lavender */
 .tombol-utama {
   flex: 1;
   padding: 11px 14px;
@@ -236,7 +226,6 @@ body {
   background-color: var(--lavender-muda);
 }
 
-/* Pesan peringatan saat pengguna belum memilih titik awal/tujuan */
 .pesan-peringatan {
   margin-top: 10px;
   padding: 8px 10px;
@@ -248,7 +237,6 @@ body {
   line-height: 1.4;
 }
 
-/* Kartu 2: Pilihan mode berbentuk kartu radio */
 .daftar-mode {
   display: flex;
   flex-direction: column;
@@ -295,7 +283,6 @@ body {
   color: var(--teks-redup);
 }
 
-/* Kartu 3: Urutan chip, daftar ruas, dan kotak total jarak */
 .wadah-chip {
   display: flex;
   flex-wrap: wrap;
@@ -347,7 +334,6 @@ body {
   border: 1px solid var(--batas-kartu);
 }
 
-/* Strip warna di sisi kiri setiap ruas yang cocok dengan warna garis di peta */
 .strip-ruas {
   width: 5px;
   min-width: 5px;
@@ -417,7 +403,6 @@ body {
   color: var(--teks-utama);
 }
 
-/* Wadah perbandingan 2 atau lebih alternatif rute ke titik yang sama */
 .wadah-alternatif {
   margin-top: 12px;
   padding-top: 10px;
@@ -485,7 +470,6 @@ body {
   line-height: 1.4;
 }
 
-/* Tombol putar ulang animasi kendaraan di Kartu 3 */
 .tombol-animasi {
   margin-top: 10px;
   width: 100%;
@@ -504,7 +488,6 @@ body {
   background-color: #e4efe8;
 }
 
-/* Kartu Mode Belajar */
 .baris-tombol-belajar {
   display: flex;
   flex-wrap: wrap;
@@ -565,7 +548,6 @@ body {
   color: #24302a;
 }
 
-/* Marker ungu cerah bernomor saat animasi Mode Belajar (BFS/DFS) berjalan */
 .marker-belajar {
   width: 26px;
   height: 26px;
@@ -582,7 +564,6 @@ body {
   cursor: pointer;
 }
 
-/* Area peta di sebelah kanan */
 .wadah-peta {
   flex: 1;
   height: 100%;
@@ -594,7 +575,6 @@ body {
   height: 100%;
 }
 
-/* Gaya marker lingkaran buatan sendiri (L.divIcon) */
 .marker-lokasi {
   width: 18px;
   height: 18px;
@@ -605,7 +585,6 @@ body {
   cursor: pointer;
 }
 
-/* Marker titik awal: lingkaran sage gelap dengan huruf S */
 .marker-awal {
   width: 28px;
   height: 28px;
@@ -622,7 +601,6 @@ body {
   cursor: pointer;
 }
 
-/* Marker titik tujuan: lingkaran ungu gelap dengan angka urutan */
 .marker-tujuan {
   width: 26px;
   height: 26px;
@@ -639,7 +617,6 @@ body {
   cursor: pointer;
 }
 
-/* Catatan: hindari mengubah transform pada marker Leaflet agar posisi translate3d tidak bergeser */
 .marker-lokasi:hover,
 .marker-awal:hover,
 .marker-tujuan:hover,
@@ -648,7 +625,6 @@ body {
   box-shadow: 0 0 0 4px rgba(140, 126, 194, 0.35), 0 3px 8px rgba(0, 0, 0, 0.4);
 }
 
-/* Ikon kendaraan yang bergerak di sepanjang rute */
 .marker-kendaraan {
   width: 32px;
   height: 32px;
@@ -662,7 +638,6 @@ body {
   justify-content: center;
 }
 
-/* Label jarak antar titik yang ditampilkan langsung di atas garis rute pada peta */
 .label-jarak-peta {
   background: transparent;
   border: none;
@@ -682,7 +657,6 @@ body {
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
 }
 
-/* Tooltip nama lokasi lebih bersih dan mudah dibaca */
 .leaflet-tooltip {
   border-radius: 8px;
   border: 1px solid var(--batas-kartu);
@@ -693,7 +667,6 @@ body {
   box-shadow: 0 3px 10px rgba(36, 48, 42, 0.15);
 }
 
-/* Legenda ringkas di atas peta */
 .legenda-peta {
   position: absolute;
   bottom: 24px;
@@ -747,7 +720,6 @@ body {
   background-color: #a855f7;
 }
 
-/* Tampilan untuk layar HP: peta di atas, panel pindah ke bawah */
 @media (max-width: 768px) {
   .wadah-utama {
     flex-direction: column-reverse;
