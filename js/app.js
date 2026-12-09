@@ -845,14 +845,14 @@ function jalankanAnimasiPenelusuran(namaAlgoritma, urutanNode, idTombolAktif) {
   judul.className = "judul-belajar";
   judul.textContent = "Urutan " + namaAlgoritma + " (mulai dari " + cariLokasiById(titikAwal).nama + "):";
 
-  const teksUrutan = document.createElement("div");
-  teksUrutan.className = "teks-urutan-belajar";
+  // Susun daftar urutan ke bawah seperti list agar mudah dibaca langkah demi langkah
+  const daftarUrutan = document.createElement("div");
+  daftarUrutan.className = "daftar-urutan-belajar";
 
   wadah.appendChild(judul);
-  wadah.appendChild(teksUrutan);
+  wadah.appendChild(daftarUrutan);
   wadah.hidden = false;
 
-  const namaSudahDikunjungi = [];
   let langkah = 0;
 
   timerAnimasiBelajar = setInterval(function () {
@@ -865,40 +865,52 @@ function jalankanAnimasiPenelusuran(namaAlgoritma, urutanNode, idTombolAktif) {
     const lokasi = cariLokasiById(idSekarang);
 
     objekMarker[idSekarang].setIcon(buatIkonBelajar(langkah + 1));
-    namaSudahDikunjungi.push((langkah + 1) + ". " + lokasi.nama);
-    teksUrutan.textContent = namaSudahDikunjungi.join(" → ");
+
+    const baris = document.createElement("div");
+    baris.className = "baris-urutan-belajar";
+
+    const nomor = document.createElement("span");
+    nomor.className = "nomor-urutan-belajar";
+    nomor.textContent = langkah + 1;
+
+    const nama = document.createElement("span");
+    nama.textContent = lokasi.nama;
+
+    baris.appendChild(nomor);
+    baris.appendChild(nama);
+    daftarUrutan.appendChild(baris);
 
     langkah = langkah + 1;
   }, 380);
 }
 
 
+// Menyusun teks pohon berindentasi murni dengan spasi (tanpa garis cabang maupun emoji)
 function susunTeksPohon(pohon) {
   const barisTeks = [];
 
-  function cetakSimpul(idSimpul, awalan, apakahTerakhir, apakahAkar) {
+  function cetakSimpul(idSimpul, kedalaman) {
     const lokasi = cariLokasiById(idSimpul);
     const dataSimpul = pohon.simpul[idSimpul];
 
-    if (apakahAkar) {
-      barisTeks.push("🌳 " + lokasi.nama + " (Akar)");
+    let indentasi = "";
+    for (let k = 0; k < kedalaman; k++) {
+      indentasi = indentasi + "   ";
+    }
+
+    if (kedalaman === 0) {
+      barisTeks.push(lokasi.nama + " (Akar)");
     } else {
-      const cabang = apakahTerakhir ? "└── " : "├── ";
-      barisTeks.push(awalan + cabang + lokasi.nama);
+      barisTeks.push(indentasi + lokasi.nama);
     }
 
     const daftarAnak = dataSimpul.anak;
     for (let i = 0; i < daftarAnak.length; i++) {
-      const anakTerakhir = i === daftarAnak.length - 1;
-      let awalanBaru = awalan;
-      if (!apakahAkar) {
-        awalanBaru = awalan + (apakahTerakhir ? "    " : "│   ");
-      }
-      cetakSimpul(daftarAnak[i], awalanBaru, anakTerakhir, false);
+      cetakSimpul(daftarAnak[i], kedalaman + 1);
     }
   }
 
-  cetakSimpul(pohon.akar, "", true, true);
+  cetakSimpul(pohon.akar, 0);
   return barisTeks.join("\n");
 }
 
