@@ -54,19 +54,6 @@ function formatJarak(meter) {
   return meter.toLocaleString("id-ID") + " m";
 }
 
-function formatWaktuMotor(meter) {
-  const totalDetik = Math.round((meter / 500) * 60);
-  if (totalDetik < 60) {
-    return totalDetik + " dtk";
-  }
-  const menit = Math.floor(totalDetik / 60);
-  const sisaDetik = totalDetik % 60;
-  if (sisaDetik === 0) {
-    return menit + " mnt";
-  }
-  return menit + " mnt " + sisaDetik + " dtk";
-}
-
 function buatIkonBiasa() {
   return L.divIcon({
     className: "marker-lokasi",
@@ -425,18 +412,13 @@ function perbaruiTampilanMode() {
   const mode = ambilModeTerpilih();
   const labelUrutan = document.getElementById("labelModeUrutan");
   const labelGreedy = document.getElementById("labelModeGreedy");
-  const labelTercepat = document.getElementById("labelModeTercepat");
-
-  labelUrutan.classList.remove("aktif");
-  labelGreedy.classList.remove("aktif");
-  labelTercepat.classList.remove("aktif");
 
   if (mode === "urutan") {
     labelUrutan.classList.add("aktif");
-  } else if (mode === "greedy") {
-    labelGreedy.classList.add("aktif");
+    labelGreedy.classList.remove("aktif");
   } else {
-    labelTercepat.classList.add("aktif");
+    labelUrutan.classList.remove("aktif");
+    labelGreedy.classList.add("aktif");
   }
 }
 
@@ -445,7 +427,6 @@ function tampilkanPanelHasilRute(hasilUtama, teksBanding) {
   const wadahChip = document.getElementById("wadahUrutanChip");
   const wadahRuas = document.getElementById("wadahDaftarRuas");
   const angkaTotal = document.getElementById("angkaTotalJarak");
-  const estimasiWaktu = document.getElementById("estimasiWaktu");
   const teksPerbandingan = document.getElementById("teksPerbandingan");
 
   wadahChip.innerHTML = "";
@@ -527,7 +508,6 @@ function tampilkanPanelHasilRute(hasilUtama, teksBanding) {
   }
 
   angkaTotal.textContent = formatJarak(hasilUtama.total);
-  estimasiWaktu.textContent = "Estimasi waktu motor: ±" + formatWaktuMotor(hasilUtama.total);
 
   teksPerbandingan.textContent = teksBanding;
   kartuHasil.hidden = false;
@@ -544,11 +524,11 @@ function tampilkanAlternatifRute(asalId, tujuanId, daftarAlternatif, indeksAktif
   }
 
   daftar.innerHTML = "";
-  const jarakTercepat = daftarAlternatif[0].jarak;
+  const jarakTerpendek = daftarAlternatif[0].jarak;
 
   for (let i = 0; i < daftarAlternatif.length; i++) {
     const alt = daftarAlternatif[i];
-    const selisih = alt.jarak - jarakTercepat;
+    const selisih = alt.jarak - jarakTerpendek;
 
     const namaTitikJalur = [];
     for (let j = 0; j < alt.jalur.length; j++) {
@@ -565,14 +545,14 @@ function tampilkanAlternatifRute(asalId, tujuanId, daftarAlternatif, indeksAktif
     const namaLabel = document.createElement("span");
     namaLabel.className = "nama-alternatif";
     if (i === 0) {
-      namaLabel.textContent = "Rute 1 (Tercepat / Terpendek)";
+      namaLabel.textContent = "Rute 1 (Terpendek)";
     } else {
       namaLabel.textContent = "Rute " + (i + 1) + " (+" + formatJarak(selisih) + ")";
     }
 
     const jarakLabel = document.createElement("span");
     jarakLabel.className = "jarak-alternatif";
-    jarakLabel.textContent = formatJarak(alt.jarak) + " • ±" + formatWaktuMotor(alt.jarak);
+    jarakLabel.textContent = formatJarak(alt.jarak);
 
     kepala.appendChild(namaLabel);
     kepala.appendChild(jarakLabel);
@@ -612,7 +592,7 @@ function tampilkanAlternatifRute(asalId, tujuanId, daftarAlternatif, indeksAktif
 
       const teksBanding =
         i === 0
-          ? "Sedang menampilkan Rute 1 (tercepat) menuju " + cariLokasiById(tujuanId).nama + "."
+          ? "Sedang menampilkan Rute 1 (terpendek) menuju " + cariLokasiById(tujuanId).nama + "."
           : "Sedang menampilkan Rute " +
             (i + 1) +
             " (lebih panjang " +
@@ -651,24 +631,47 @@ function jalankanHitungRute() {
 
   const hasilUrutan = ruteSesuaiUrutan(graphKampus, titikAwal, daftarTujuan);
   const hasilGreedy = ruteGreedy(graphKampus, titikAwal, daftarTujuan);
-  const hasilTercepat = ruteTercepatOptimal(graphKampus, titikAwal, daftarTujuan);
   const modeAktif = ambilModeTerpilih();
 
   let hasilUtama = hasilUrutan;
+  let hasilPembanding = hasilGreedy;
+
   if (modeAktif === "greedy") {
     hasilUtama = hasilGreedy;
-  } else if (modeAktif === "tercepat") {
-    hasilUtama = hasilTercepat;
+    hasilPembanding = hasilUrutan;
   }
 
-  const teksBanding =
-    "Perbandingan total jarak — Sesuai Urutan: " +
-    formatJarak(hasilUrutan.total) +
-    " | Greedy: " +
-    formatJarak(hasilGreedy.total) +
-    " | Tercepat (Optimal): " +
-    formatJarak(hasilTercepat.total) +
-    ".";
+  const namaModeLain =
+    modeAktif === "greedy" ? "Sesuai Urutan" : "Otomatis (Greedy)";
+  const selisih = Math.abs(hasilUtama.total - hasilPembanding.total);
+  let teksBanding = "";
+
+  if (hasilUtama.total < hasilPembanding.total) {
+    teksBanding =
+      "Rute mode ini lebih pendek " +
+      formatJarak(selisih) +
+      " dibandingkan mode " +
+      namaModeLain +
+      " (" +
+      formatJarak(hasilPembanding.total) +
+      ").";
+  } else if (hasilUtama.total > hasilPembanding.total) {
+    teksBanding =
+      "Rute mode ini lebih panjang " +
+      formatJarak(selisih) +
+      " dibandingkan mode " +
+      namaModeLain +
+      " (" +
+      formatJarak(hasilPembanding.total) +
+      ").";
+  } else {
+    teksBanding =
+      "Total jarak mode ini sama persis dengan mode " +
+      namaModeLain +
+      " (" +
+      formatJarak(hasilPembanding.total) +
+      ").";
+  }
 
   let daftarAlt = [];
   let daftarAltPeta = null;
