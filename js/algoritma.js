@@ -165,8 +165,9 @@ function semuaTerhubung(graph, idAwal, daftarTujuan) {
 
 // 6. Algoritma Dijkstra (versi sederhana tanpa heap/priority queue).
 // Mencari jalur dengan total jarak terpendek dari node "asal" ke node "tujuan".
-// Mengembalikan objek { jarak, jalur }.
-function dijkstra(graph, asal, tujuan) {
+// Parameter opsional "edgeDiblokir" ({ dari, ke }) dipakai saat mencari rute alternatif
+// agar satu jalan tertentu dilewati sementara. Mengembalikan { jarak, jalur }.
+function dijkstra(graph, asal, tujuan, edgeDiblokir) {
   if (!graph[asal] || !graph[tujuan]) {
     return { jarak: Infinity, jalur: [] };
   }
@@ -220,6 +221,18 @@ function dijkstra(graph, asal, tujuan) {
     const daftarTetangga = graph[nodeTerkecil];
     for (let i = 0; i < daftarTetangga.length; i++) {
       const tetangga = daftarTetangga[i];
+
+      // Jika pemanggil meminta satu jalan tertentu diblokir (untuk mencari rute alternatif),
+      // lewati jalan tersebut di kedua arah.
+      if (edgeDiblokir) {
+        const samaMaju =
+          nodeTerkecil === edgeDiblokir.dari && tetangga.ke === edgeDiblokir.ke;
+        const samaMundur =
+          nodeTerkecil === edgeDiblokir.ke && tetangga.ke === edgeDiblokir.dari;
+        if (samaMaju || samaMundur) {
+          continue;
+        }
+      }
 
       if (!sudahDiproses[tetangga.ke]) {
         const jarakBaru = jarak[nodeTerkecil] + tetangga.jarak;
@@ -400,4 +413,158 @@ function ruteGreedy(graph, titikAwal, daftarTujuan) {
     ruas: ruas,
     total: total
   };
+}
+
+// 10. Fitur Rute Tercepat / Terpendek (Optimal):
+// Mencoba seluruh kemungkinan urutan kunjungan (permutasi) dengan rekursi
+// untuk menemukan kombinasi urutan yang benar-benar paling pendek total jaraknya.
+// Catatan: jika tujuan lebih dari 7, dikembalikan ke ruteGreedy agar tetap cepat.
+function ruteTercepatOptimal(graph, titikAwal, daftarTujuan) {
+  if (daftarTujuan.length > 7) {
+    return ruteGreedy(graph, titikAwal, daftarTujuan);
+  }
+
+  // Hitung jarak Dijkstra antar semua titik relevan sekali saja di awal
+  // supaya tidak memanggil Dijkstra berulang-ulang di dalam rekursi.
+  const semuaTitik = [titikAwal];
+  for (let i = 0; i < daftarTujuan.length; i++) {
+    semuaTitik.push(daftarTujuan[i]);
+  }
+
+  const kamusDijkstra = {};
+  for (let i = 0; i < semuaTitik.length; i++) {
+    const dari = semuaTitik[i];
+    kamusDijkstra[dari] = {};
+    for (let j = 0; j < semuaTitik.length; j++) {
+      const ke = semuaTitik[j];
+      if (dari !== ke) {
+        kamusDijkstra[dari][ke] = dijkstra(graph, dari, ke);
+      }
+    }
+  }
+
+  let totalTerbaik = Infinity;
+  let urutanTerbaik = null;
+  const sudahDipilih = {};
+
+  function cariPermutasi(posisiSekarang, urutanSementara, jarakSementara) {
+    // Pemangkasan (pruning): jika jarak sementara sudah kalah dari rekor terbaik, hentikan cabang ini
+    if (jarakSementara >= totalTerbaik) {
+      return;
+    }
+
+    if (urutanSementara.length === semuaTitik.length) {
+      totalTerbaik = jarakSementara;
+      urutanTerbaik = [];
+      for (let i = 0; i < urutanSementara.length; i++) {
+        urutanTerbaik.push(urutanSementara[i]);
+      }
+      return;
+    }
+
+    for (let i = 0; i < daftarTujuan.length; i++) {
+      const kandidat = daftarTujuan[i];
+      if (!sudahDipilih[kandidat]) {
+        sudahDipilih[kandidat] = true;
+        urutanSementara.push(kandidat);
+
+        const jarakLangkah = kamusDijkstra[posisiSekarang][kandidat].jarak;
+        cariPermutasi(kandidat, urutanSementara, jarakSementara + jarakLangkah);
+
+        urutanSementara.pop();
+        sudahDipilih[kandidat] = false;
+      }
+    }
+  }
+
+  cariPermutasi(titikAwal, [titikAwal], 0);
+
+  if (urutanTerbaik === null) {
+    return { urutan: [titikAwal], ruas: [], total: 0 };
+  }
+
+  // Susun detail tiap ruas dari urutanTerbaik yang ditemukan
+  const ruas = [];
+  for (let i = 0; i < urutanTerbaik.length - 1; i++) {
+    const dari = urutanTerbaik[i];
+    const ke = urutanTerbaik[i + 1];
+    const hasil = kamusDijkstra[dari][ke];
+    ruas.push({
+      dari: dari,
+      ke: ke,
+      jarak: hasil.jarak,
+      jalur: hasil.jalur
+    });
+  }
+
+  return {
+    urutan: urutanTerbaik,
+    ruas: ruas,
+    total: totalTerbaik
+  };
+}
+
+// 11. Mencari 2 atau lebih alternatif rute ke titik tujuan yang sama.
+// Caranya: ambil rute terpendek dari Dijkstra, lalu coba blokir tiap ruas jalannya
+// satu per satu untuk menemukan jalur alternatif yang berbeda, lalu urutkan dari yang terpendek.
+function cariAlternatifRute(graph, asal, tujuan, batasJumlah) {
+  const maksimal = batasJumlah || 3;
+  const ruteUtama = dijkstra(graph, asal, tujuan);
+
+  if (ruteUtama.jarak === Infinity) {
+    return [];
+  }
+
+  const daftarAlternatif = [ruteUtama];
+
+  // Fungsi pembantu untuk mengecek apakah dua array jalur persis sama
+  function jalurSudahAda(jalurBaru) {
+    for (let i = 0; i < daftarAlternatif.length; i++) {
+      const jalurLama = daftarAlternatif[i].jalur;
+      if (jalurLama.length === jalurBaru.length) {
+        let samaSemua = true;
+        for (let j = 0; j < jalurLama.length; j++) {
+          if (jalurLama[j] !== jalurBaru[j]) {
+            samaSemua = false;
+            break;
+          }
+        }
+        if (samaSemua) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  // Coba blokir setiap ruas jalan yang dilewati ruteUtama untuk memancing rute alternatif
+  for (let i = 0; i < ruteUtama.jalur.length - 1; i++) {
+    const edgeBlokir = {
+      dari: ruteUtama.jalur[i],
+      ke: ruteUtama.jalur[i + 1]
+    };
+
+    const kandidat = dijkstra(graph, asal, tujuan, edgeBlokir);
+    if (kandidat.jarak !== Infinity && !jalurSudahAda(kandidat.jalur)) {
+      daftarAlternatif.push(kandidat);
+    }
+  }
+
+  // Urutkan alternatif rute dari jarak terpendek ke terpanjang (selection/bubble sort sederhana)
+  for (let i = 0; i < daftarAlternatif.length - 1; i++) {
+    for (let j = i + 1; j < daftarAlternatif.length; j++) {
+      if (daftarAlternatif[j].jarak < daftarAlternatif[i].jarak) {
+        const sementara = daftarAlternatif[i];
+        daftarAlternatif[i] = daftarAlternatif[j];
+        daftarAlternatif[j] = sementara;
+      }
+    }
+  }
+
+  // Ambil maksimal sebanyak "maksimal" rute terbaik
+  const hasilAkhir = [];
+  for (let i = 0; i < daftarAlternatif.length && i < maksimal; i++) {
+    hasilAkhir.push(daftarAlternatif[i]);
+  }
+  return hasilAkhir;
 }

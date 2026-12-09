@@ -72,6 +72,14 @@
                 <span>Selalu menuju tujuan belum dikunjungi yang paling dekat lewat jalan.</span>
               </div>
             </label>
+
+            <label class="kartu-mode" id="labelModeTercepat">
+              <input type="radio" name="modeRute" value="tercepat">
+              <div class="isi-mode">
+                <strong>Rute Tercepat (Optimal)</strong>
+                <span>Membandingkan semua urutan kunjungan untuk total jarak &amp; waktu paling singkat.</span>
+              </div>
+            </label>
           </div>
         </section>
 
@@ -95,14 +103,23 @@
           <!-- Rincian jarak dan jalan yang dilewati per ruas -->
           <div id="wadahDaftarRuas" class="daftar-ruas"></div>
 
-          <!-- Kotak gelap total jarak tempuh -->
+          <!-- Kotak gelap total jarak tempuh & estimasi waktu -->
           <div class="kotak-total">
-            <span class="label-total">Total Jarak Tempuh</span>
+            <div>
+              <span class="label-total">Total Jarak Tempuh</span>
+              <div id="estimasiWaktu" class="estimasi-waktu">Estimasi waktu: -</div>
+            </div>
             <strong id="angkaTotalJarak" class="angka-total">0 m</strong>
           </div>
 
           <!-- Kalimat perbandingan dengan mode lainnya -->
           <p id="teksPerbandingan" class="teks-perbandingan"></p>
+
+          <!-- Perbandingan 2 atau lebih rute alternatif (jika ada) ke titik yang sama -->
+          <div id="wadahAlternatifRute" class="wadah-alternatif" hidden>
+            <div class="judul-alternatif">Bandingkan Rute ke Titik yang Sama</div>
+            <div id="daftarAlternatifRute" class="daftar-alternatif"></div>
+          </div>
 
           <!-- Tombol untuk memutar ulang animasi kendaraan di sepanjang rute -->
           <button id="tombolUlangAnimasi" class="tombol-animasi" type="button">

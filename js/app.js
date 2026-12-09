@@ -6,16 +6,17 @@
 const KOORDINAT_TENGAH_ITS = [-7.2802, 112.7965];
 const ZOOM_AWAL = 14;
 
-// Warna berbeda untuk setiap ruas perjalanan di peta dan strip di panel hasil
+// Warna garis rute di peta dan strip di panel hasil.
+// Garis utama diawali warna hijau terang (#22c55e), tanpa warna oranye.
 const WARNA_RUAS = [
+  "#22c55e",
   "#7c6fae",
-  "#e67e22",
-  "#2f9e62",
-  "#d63031",
-  "#0984e3",
-  "#e84393",
-  "#00a896",
-  "#6c5ce7"
+  "#06b6d4",
+  "#ec4899",
+  "#3b82f6",
+  "#84cc16",
+  "#a855f7",
+  "#14b8a6"
 ];
 
 // Membuat objek peta Leaflet dan menempelkannya ke elemen HTML ber-id "peta"
@@ -65,6 +66,20 @@ function cariIndeksTujuan(idLokasi) {
 // Fungsi pembantu memformat angka jarak (misalnya 1250 -> "1.250 m")
 function formatJarak(meter) {
   return meter.toLocaleString("id-ID") + " m";
+}
+
+// Fungsi pembantu memperkirakan waktu tempuh motor (asumsi rata-rata 30 km/jam = 500 m/menit)
+function formatWaktuMotor(meter) {
+  const totalDetik = Math.round((meter / 500) * 60);
+  if (totalDetik < 60) {
+    return totalDetik + " dtk";
+  }
+  const menit = Math.floor(totalDetik / 60);
+  const sisaDetik = totalDetik % 60;
+  if (sisaDetik === 0) {
+    return menit + " mnt";
+  }
+  return menit + " mnt " + sisaDetik + " dtk";
 }
 
 // Pembuat ikon marker sesuai perannya di peta
@@ -196,6 +211,7 @@ function sembunyikanHasilRute() {
   hasilRuteTerakhir = null;
   layerRute.clearLayers();
   document.getElementById("kartuHasilRute").hidden = true;
+  document.getElementById("wadahAlternatifRute").hidden = true;
   document.getElementById("pesanPeringatan").hidden = true;
 }
 
@@ -321,21 +337,43 @@ function ubahJalurKeKoordinat(jalurId) {
   return hasil;
 }
 
-// Menggambar semua ruas rute di peta.
+// Menggambar semua ruas rute di peta, plus label jarak antar titik langsung di atas garis.
 // Garis putih digambar lebih dulu sebagai alas, baru garis berwarna di atasnya.
 // Ruas awal dibuat lebih tebal agar jika dua ruas melewati jalan sama, keduanya tetap terlihat.
-function gambarRuteDiPeta(hasilRute) {
+function gambarRuteDiPeta(hasilRute, daftarPembandingAlternatif) {
   layerRute.clearLayers();
 
   const daftarRuas = hasilRute.ruas;
   const jumlahRuas = daftarRuas.length;
-  const ketebalanMaks = Math.min(12, 4 + (jumlahRuas - 1) * 2);
+  const ketebalanMaks = Math.min(12, 5 + (jumlahRuas - 1) * 2);
   const semuaKoordinat = [];
+
+  // Jika sedang membandingkan 2+ rute alternatif ke titik yang sama, gambar rute pembanding
+  // sebagai garis putus-putus abu-abu di bawah rute utama supaya bedanya langsung terlihat di peta.
+  if (daftarPembandingAlternatif && daftarPembandingAlternatif.length > 1) {
+    for (let k = 0; k < daftarPembandingAlternatif.length; k++) {
+      const alt = daftarPembandingAlternatif[k];
+      if (alt.terpilih) {
+        continue;
+      }
+      const koordinatAlt = ubahJalurKeKoordinat(alt.jalur);
+      L.polyline(koordinatAlt, {
+        color: "#6b7280",
+        weight: 4,
+        dashArray: "8, 8",
+        opacity: 0.65
+      }).addTo(layerRute);
+
+      for (let j = 0; j < koordinatAlt.length; j++) {
+        semuaKoordinat.push(koordinatAlt[j]);
+      }
+    }
+  }
 
   // Tahap 1: Gambar semua garis putih di bawah terlebih dahulu
   for (let i = 0; i < jumlahRuas; i++) {
     const koordinatRuas = ubahJalurKeKoordinat(daftarRuas[i].jalur);
-    const ketebalan = Math.max(4, ketebalanMaks - i * 2);
+    const ketebalan = Math.max(5, ketebalanMaks - i * 2);
 
     L.polyline(koordinatRuas, {
       color: "#ffffff",
@@ -350,19 +388,60 @@ function gambarRuteDiPeta(hasilRute) {
     }
   }
 
-  // Tahap 2: Gambar semua garis berwarna di atas garis putih
+  // Tahap 2: Gambar semua garis berwarna di atas garis putih (diawali hijau terang)
   for (let i = 0; i < jumlahRuas; i++) {
     const koordinatRuas = ubahJalurKeKoordinat(daftarRuas[i].jalur);
-    const ketebalan = Math.max(4, ketebalanMaks - i * 2);
+    const ketebalan = Math.max(5, ketebalanMaks - i * 2);
     const warna = WARNA_RUAS[i % WARNA_RUAS.length];
 
     L.polyline(koordinatRuas, {
       color: warna,
       weight: ketebalan,
-      opacity: 0.92,
+      opacity: 0.95,
       lineCap: "round",
       lineJoin: "round"
     }).addTo(layerRute);
+  }
+
+  // Tahap 3: Tampilkan label jarak antar titik langsung di tengah setiap segmen jalan yang dilewati
+  const segmenSudahDilabel = {};
+  for (let i = 0; i < jumlahRuas; i++) {
+    const jalur = daftarRuas[i].jalur;
+    for (let j = 0; j < jalur.length - 1; j++) {
+      const idA = jalur[j];
+      const idB = jalur[j + 1];
+      // Buat kunci unik dua arah agar segmen yang sama tidak diberi dua label bertumpuk
+      const kunciSegmen = idA < idB ? idA + "-" + idB : idB + "-" + idA;
+      if (segmenSudahDilabel[kunciSegmen]) {
+        continue;
+      }
+      segmenSudahDilabel[kunciSegmen] = true;
+
+      const lokasiA = cariLokasiById(idA);
+      const lokasiB = cariLokasiById(idB);
+      if (lokasiA !== null && lokasiB !== null) {
+        const tengahLat = (lokasiA.lat + lokasiB.lat) / 2;
+        const tengahLng = (lokasiA.lng + lokasiB.lng) / 2;
+        const jarakSegmen = hitungJarakMeter(
+          lokasiA.lat,
+          lokasiA.lng,
+          lokasiB.lat,
+          lokasiB.lng
+        );
+
+        const ikonLabel = L.divIcon({
+          className: "label-jarak-peta",
+          html: '<span class="isi-label-jarak">' + formatJarak(jarakSegmen) + "</span>",
+          iconSize: [0, 0]
+        });
+
+        L.marker([tengahLat, tengahLng], {
+          icon: ikonLabel,
+          interactive: false,
+          zIndexOffset: 600
+        }).addTo(layerRute);
+      }
+    }
   }
 
   // Arahkan dan zoom peta otomatis agar seluruh rute terlihat pas di layar
@@ -371,7 +450,7 @@ function gambarRuteDiPeta(hasilRute) {
   }
 }
 
-// Mengambil mode rute yang sedang dipilih pengguna ("urutan" atau "greedy")
+// Mengambil mode rute yang sedang dipilih pengguna ("urutan", "greedy", atau "tercepat")
 function ambilModeTerpilih() {
   const daftarRadio = document.getElementsByName("modeRute");
   for (let i = 0; i < daftarRadio.length; i++) {
@@ -387,22 +466,28 @@ function perbaruiTampilanMode() {
   const mode = ambilModeTerpilih();
   const labelUrutan = document.getElementById("labelModeUrutan");
   const labelGreedy = document.getElementById("labelModeGreedy");
+  const labelTercepat = document.getElementById("labelModeTercepat");
+
+  labelUrutan.classList.remove("aktif");
+  labelGreedy.classList.remove("aktif");
+  labelTercepat.classList.remove("aktif");
 
   if (mode === "urutan") {
     labelUrutan.classList.add("aktif");
-    labelGreedy.classList.remove("aktif");
-  } else {
-    labelUrutan.classList.remove("aktif");
+  } else if (mode === "greedy") {
     labelGreedy.classList.add("aktif");
+  } else {
+    labelTercepat.classList.add("aktif");
   }
 }
 
-// Mengisi Kartu "3. Hasil rute" dengan urutan chip, rincian per ruas, total jarak, dan perbandingan
-function tampilkanPanelHasilRute(hasilUtama, hasilPembanding, modeAktif) {
+// Mengisi Kartu "3. Hasil rute" dengan urutan chip, rincian per ruas + jarak tiap titik, total jarak, dan perbandingan
+function tampilkanPanelHasilRute(hasilUtama, teksBanding) {
   const kartuHasil = document.getElementById("kartuHasilRute");
   const wadahChip = document.getElementById("wadahUrutanChip");
   const wadahRuas = document.getElementById("wadahDaftarRuas");
   const angkaTotal = document.getElementById("angkaTotalJarak");
+  const estimasiWaktu = document.getElementById("estimasiWaktu");
   const teksPerbandingan = document.getElementById("teksPerbandingan");
 
   // 1. Tampilkan urutan kunjungan sebagai chip
@@ -437,7 +522,7 @@ function tampilkanPanelHasilRute(hasilUtama, hasilPembanding, modeAktif) {
     }
   }
 
-  // 2. Tampilkan rincian jarak tiap ruas lengkap dengan strip warna yang sesuai peta
+  // 2. Tampilkan rincian jarak tiap ruas beserta jarak antar titik yang dilewati
   wadahRuas.innerHTML = "";
   for (let i = 0; i < hasilUtama.ruas.length; i++) {
     const ruas = hasilUtama.ruas[i];
@@ -446,10 +531,13 @@ function tampilkanPanelHasilRute(hasilUtama, hasilPembanding, modeAktif) {
     const lokasiDari = cariLokasiById(ruas.dari);
     const lokasiKe = cariLokasiById(ruas.ke);
 
-    const namaNodeJalur = [];
-    for (let j = 0; j < ruas.jalur.length; j++) {
-      const infoNode = cariLokasiById(ruas.jalur[j]);
-      namaNodeJalur.push(infoNode.nama);
+    // Susun rincian jarak tiap segmen, contoh: "Masjid —(210 m)→ Rektorat —(134 m)→ Perpus"
+    let teksSegmen = cariLokasiById(ruas.jalur[0]).nama;
+    for (let j = 0; j < ruas.jalur.length - 1; j++) {
+      const locA = cariLokasiById(ruas.jalur[j]);
+      const locB = cariLokasiById(ruas.jalur[j + 1]);
+      const jarakSegmen = hitungJarakMeter(locA.lat, locA.lng, locB.lat, locB.lng);
+      teksSegmen = teksSegmen + " —(" + formatJarak(jarakSegmen) + ")→ " + locB.nama;
     }
 
     const item = document.createElement("div");
@@ -468,7 +556,7 @@ function tampilkanPanelHasilRute(hasilUtama, hasilPembanding, modeAktif) {
 
     const jalurTeks = document.createElement("div");
     jalurTeks.className = "jalur-ruas";
-    jalurTeks.textContent = "Lewat: " + namaNodeJalur.join(" → ");
+    jalurTeks.textContent = "Jarak tiap titik: " + teksSegmen;
 
     info.appendChild(judul);
     info.appendChild(jalurTeks);
@@ -483,42 +571,113 @@ function tampilkanPanelHasilRute(hasilUtama, hasilPembanding, modeAktif) {
     wadahRuas.appendChild(item);
   }
 
-  // 3. Tampilkan total jarak di kotak gelap
+  // 3. Tampilkan total jarak dan estimasi waktu tempuh motor di kotak gelap
   angkaTotal.textContent = formatJarak(hasilUtama.total);
+  estimasiWaktu.textContent = "Estimasi waktu motor: ±" + formatWaktuMotor(hasilUtama.total);
 
-  // 4. Tampilkan satu kalimat perbandingan dengan mode lainnya
-  const namaModeLain =
-    modeAktif === "greedy" ? "Sesuai Urutan" : "Otomatis (Greedy)";
-  const selisih = Math.abs(hasilUtama.total - hasilPembanding.total);
+  // 4. Tampilkan kalimat perbandingan mode
+  teksPerbandingan.textContent = teksBanding;
+  kartuHasil.hidden = false;
+}
 
-  if (hasilUtama.total < hasilPembanding.total) {
-    teksPerbandingan.textContent =
-      "Rute mode ini lebih pendek " +
-      formatJarak(selisih) +
-      " dibandingkan mode " +
-      namaModeLain +
-      " (" +
-      formatJarak(hasilPembanding.total) +
-      ").";
-  } else if (hasilUtama.total > hasilPembanding.total) {
-    teksPerbandingan.textContent =
-      "Rute mode ini lebih panjang " +
-      formatJarak(selisih) +
-      " dibandingkan mode " +
-      namaModeLain +
-      " (" +
-      formatJarak(hasilPembanding.total) +
-      ").";
-  } else {
-    teksPerbandingan.textContent =
-      "Total jarak mode ini sama persis dengan mode " +
-      namaModeLain +
-      " (" +
-      formatJarak(hasilPembanding.total) +
-      ").";
+// Menampilkan daftar 2 atau lebih alternatif rute (jika ada) menuju tujuan yang sama
+// sehingga pengguna bisa klik untuk membandingkan langsung di peta dan di panel.
+function tampilkanAlternatifRute(asalId, tujuanId, daftarAlternatif, indeksAktif) {
+  const wadah = document.getElementById("wadahAlternatifRute");
+  const daftar = document.getElementById("daftarAlternatifRute");
+
+  if (!daftarAlternatif || daftarAlternatif.length < 2) {
+    wadah.hidden = true;
+    daftar.innerHTML = "";
+    return;
   }
 
-  kartuHasil.hidden = false;
+  daftar.innerHTML = "";
+  const jarakTercepat = daftarAlternatif[0].jarak;
+
+  for (let i = 0; i < daftarAlternatif.length; i++) {
+    const alt = daftarAlternatif[i];
+    const selisih = alt.jarak - jarakTercepat;
+
+    const namaTitikJalur = [];
+    for (let j = 0; j < alt.jalur.length; j++) {
+      namaTitikJalur.push(cariLokasiById(alt.jalur[j]).nama);
+    }
+
+    const tombol = document.createElement("button");
+    tombol.type = "button";
+    tombol.className = "kartu-alternatif" + (i === indeksAktif ? " aktif" : "");
+
+    const kepala = document.createElement("div");
+    kepala.className = "kepala-alternatif";
+
+    const namaLabel = document.createElement("span");
+    namaLabel.className = "nama-alternatif";
+    if (i === 0) {
+      namaLabel.textContent = "Rute 1 (Tercepat / Terpendek)";
+    } else {
+      namaLabel.textContent = "Rute " + (i + 1) + " (+" + formatJarak(selisih) + ")";
+    }
+
+    const jarakLabel = document.createElement("span");
+    jarakLabel.className = "jarak-alternatif";
+    jarakLabel.textContent = formatJarak(alt.jarak) + " • ±" + formatWaktuMotor(alt.jarak);
+
+    kepala.appendChild(namaLabel);
+    kepala.appendChild(jarakLabel);
+
+    const jalurLabel = document.createElement("div");
+    jalurLabel.className = "jalur-alternatif";
+    jalurLabel.textContent = namaTitikJalur.join(" → ");
+
+    tombol.appendChild(kepala);
+    tombol.appendChild(jalurLabel);
+
+    // Ketika alternatif ini diklik, tampilkan rute alternatif tersebut di peta dan jalankan motor
+    tombol.addEventListener("click", function () {
+      const hasilDipilih = {
+        urutan: [asalId, tujuanId],
+        ruas: [
+          {
+            dari: asalId,
+            ke: tujuanId,
+            jarak: alt.jarak,
+            jalur: alt.jalur
+          }
+        ],
+        total: alt.jarak
+      };
+
+      const daftarUntukPeta = [];
+      for (let k = 0; k < daftarAlternatif.length; k++) {
+        daftarUntukPeta.push({
+          jalur: daftarAlternatif[k].jalur,
+          terpilih: k === i
+        });
+      }
+
+      hasilRuteTerakhir = hasilDipilih;
+      gambarRuteDiPeta(hasilDipilih, daftarUntukPeta);
+      perbaruiSemuaMarker(hasilDipilih.urutan);
+
+      const teksBanding =
+        i === 0
+          ? "Sedang menampilkan Rute 1 (tercepat) menuju " + cariLokasiById(tujuanId).nama + "."
+          : "Sedang menampilkan Rute " +
+            (i + 1) +
+            " (lebih panjang " +
+            formatJarak(selisih) +
+            " dari Rute 1).";
+
+      tampilkanPanelHasilRute(hasilDipilih, teksBanding);
+      tampilkanAlternatifRute(asalId, tujuanId, daftarAlternatif, i);
+      mulaiAnimasiKendaraan(hasilDipilih);
+    });
+
+    daftar.appendChild(tombol);
+  }
+
+  wadah.hidden = false;
 }
 
 // Menangani klik tombol "Hitung Rute"
@@ -541,24 +700,55 @@ function jalankanHitungRute() {
     return;
   }
 
-  // Hitung kedua mode di belakang layar agar perbandingan total jaraknya langsung tersedia
+  // Hitung ketiga mode di belakang layar agar perbandingannya bisa ditampilkan
   const hasilUrutan = ruteSesuaiUrutan(graphKampus, titikAwal, daftarTujuan);
   const hasilGreedy = ruteGreedy(graphKampus, titikAwal, daftarTujuan);
+  const hasilTercepat = ruteTercepatOptimal(graphKampus, titikAwal, daftarTujuan);
   const modeAktif = ambilModeTerpilih();
 
   let hasilUtama = hasilUrutan;
-  let hasilPembanding = hasilGreedy;
-
   if (modeAktif === "greedy") {
     hasilUtama = hasilGreedy;
-    hasilPembanding = hasilUrutan;
+  } else if (modeAktif === "tercepat") {
+    hasilUtama = hasilTercepat;
+  }
+
+  const teksBanding =
+    "Perbandingan total jarak — Sesuai Urutan: " +
+    formatJarak(hasilUrutan.total) +
+    " | Greedy: " +
+    formatJarak(hasilGreedy.total) +
+    " | Tercepat (Optimal): " +
+    formatJarak(hasilTercepat.total) +
+    ".";
+
+  // Jika hanya ada 1 tujuan, cari hingga 3 jalur alternatif berbeda ke titik tujuan tersebut
+  let daftarAlt = [];
+  let daftarAltPeta = null;
+  if (daftarTujuan.length === 1) {
+    daftarAlt = cariAlternatifRute(graphKampus, titikAwal, daftarTujuan[0], 3);
+    if (daftarAlt.length > 1) {
+      daftarAltPeta = [];
+      for (let k = 0; k < daftarAlt.length; k++) {
+        daftarAltPeta.push({
+          jalur: daftarAlt[k].jalur,
+          terpilih: k === 0
+        });
+      }
+    }
   }
 
   hasilRuteTerakhir = hasilUtama;
-  gambarRuteDiPeta(hasilUtama);
-  // Perbarui angka marker tujuan di peta sesuai urutan kunjungan sebenarnya
+  gambarRuteDiPeta(hasilUtama, daftarAltPeta);
   perbaruiSemuaMarker(hasilUtama.urutan);
-  tampilkanPanelHasilRute(hasilUtama, hasilPembanding, modeAktif);
+  tampilkanPanelHasilRute(hasilUtama, teksBanding);
+
+  if (daftarTujuan.length === 1) {
+    tampilkanAlternatifRute(titikAwal, daftarTujuan[0], daftarAlt, 0);
+  } else {
+    document.getElementById("wadahAlternatifRute").hidden = true;
+  }
+
   mulaiAnimasiKendaraan(hasilUtama);
 }
 

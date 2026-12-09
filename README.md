@@ -12,10 +12,11 @@ Aplikasi web interaktif mirip fitur *multi-stop* pada layanan ojek/taksi online,
 1. **Pemilihan Multi-Titik Langsung di Peta**
    - Klik marker pertama untuk menentukan **Titik Awal (`S`)**, klik marker berikutnya untuk menambah **Tujuan (`1, 2, 3, ...`)**, klik lagi tujuan untuk membatalkan, atau hapus lewat tombol `×` di panel.
    - Mencakup **15 lokasi** di kampus ITS Sukolilo dan area Surabaya Timur (Galaxy Mall, Apartemen Educity, Pakuwon City Mall, dan San Antonio).
-2. **Dua Mode Perhitungan Rute & Perbandingan Otomatis**
+2. **Tiga Mode Perhitungan Rute & Perbandingan Alternatif**
    - **Sesuai Urutan:** Mengunjungi seluruh tujuan persis mengikuti urutan input pengguna.
    - **Otomatis (Greedy):** Mengunjungi tujuan belum terlewati yang paling dekat **lewat jalan** dari posisi terakhir (*Nearest Neighbor*).
-   - Menampilkan selisih total jarak antara mode yang sedang aktif dengan mode pembandingnya.
+   - **Rute Tercepat (Optimal):** Membandingkan seluruh kemungkinan urutan kunjungan (permutasi) untuk menemukan total jarak & estimasi waktu motor paling singkat.
+   - **Bandingkan 2+ Rute ke Titik yang Sama:** Jika tujuan tunggal punya beberapa jalur berbeda di graph, aplikasi menampilkan hingga 3 alternatif rute yang bisa diklik dan dibandingkan langsung di peta.
 3. **Visualisasi Rute Berwarna di Peta**
    - Setiap ruas rute digambar dengan warna berbeda di atas alas garis putih.
    - Ruas yang lebih awal digambar lebih tebal agar ruas yang melewati jalan yang sama tetap terlihat keduanya.
@@ -97,6 +98,10 @@ Mengunjungi tujuan persis mengikuti urutan yang dipilih pengguna (`S → 1 → 2
 
 ### 8. Rute Otomatis (Greedy) — `ruteGreedy(graph, titikAwal, daftarTujuan)`
 Mengabaikan urutan klik pengguna dan menerapkan strategi **Nearest Neighbor**: dari posisi sekarang, hitung jarak **lewat jalan (memakai `dijkstra()`)** ke seluruh tujuan yang tersisa, lalu pilih tujuan dengan jarak paling kecil. Ulangi hingga seluruh tujuan habis dikunjungi.
+
+### 9. Rute Tercepat (Optimal) & Alternatif Rute — `ruteTercepatOptimal(...)` & `cariAlternatifRute(...)`
+- `ruteTercepatOptimal`: menguji seluruh permutasi urutan tujuan dengan rekursi + pemangkasan (*pruning*) sehingga menemukan rute total paling pendek (dibandingkan dengan Sesuai Urutan & Greedy).
+- `cariAlternatifRute`: mencari hingga 3 jalur berbeda menuju titik tujuan yang sama dengan cara memblokir sementara setiap ruas jalan pada rute Dijkstra pertama satu per satu, lalu mengurutkannya dari jarak terpendek.
 
 ---
 

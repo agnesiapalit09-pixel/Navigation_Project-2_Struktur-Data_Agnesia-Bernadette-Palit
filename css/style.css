@@ -394,6 +394,12 @@ body {
   opacity: 0.85;
 }
 
+.estimasi-waktu {
+  font-size: 12px;
+  color: #b7e4c7;
+  margin-top: 2px;
+}
+
 .angka-total {
   font-size: 26px;
   font-weight: 700;
@@ -409,6 +415,74 @@ body {
   font-size: 12.5px;
   line-height: 1.45;
   color: var(--teks-utama);
+}
+
+/* Wadah perbandingan 2 atau lebih alternatif rute ke titik yang sama */
+.wadah-alternatif {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--batas-kartu);
+}
+
+.judul-alternatif {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--sage-gelap);
+  margin-bottom: 8px;
+}
+
+.daftar-alternatif {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.kartu-alternatif {
+  width: 100%;
+  text-align: left;
+  padding: 9px 11px;
+  border: 1.5px solid var(--batas-kartu);
+  border-radius: 9px;
+  background-color: #ffffff;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.kartu-alternatif:hover {
+  border-color: var(--sage);
+  background-color: #f3faf5;
+}
+
+.kartu-alternatif.aktif {
+  border-color: #16a34a;
+  background-color: #ecfdf3;
+}
+
+.kepala-alternatif {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 3px;
+}
+
+.nama-alternatif {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--teks-utama);
+}
+
+.jarak-alternatif {
+  font-size: 12px;
+  font-weight: 700;
+  color: #15803d;
+  white-space: nowrap;
+}
+
+.jalur-alternatif {
+  font-size: 11.5px;
+  color: var(--teks-redup);
+  line-height: 1.4;
 }
 
 /* Tombol putar ulang animasi kendaraan di Kartu 3 */
@@ -586,6 +660,26 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+/* Label jarak antar titik yang ditampilkan langsung di atas garis rute pada peta */
+.label-jarak-peta {
+  background: transparent;
+  border: none;
+}
+
+.isi-label-jarak {
+  display: inline-block;
+  transform: translate(-50%, -50%);
+  background-color: #ffffff;
+  color: #14532d;
+  border: 1.5px solid #22c55e;
+  border-radius: 999px;
+  padding: 2px 7px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
 }
 
 /* Tooltip nama lokasi lebih bersih dan mudah dibaca */
